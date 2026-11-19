@@ -1,5 +1,6 @@
 {
 	"name": "@takebase/adapter-firebase",
+	"license": "MIT",
 	"version": "0.0.0",
 	"private": true,
 	"description": "Takebase realtime adapter for Firebase Realtime Database",

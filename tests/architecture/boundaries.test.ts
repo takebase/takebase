@@ -182,6 +182,32 @@ describe("runtime boundaries", () => {
 });
 
 describe("package boundaries", () => {
+	it("every package is MIT, and each published one carries the root LICENSE (SEGU-239)", () => {
+		const license = read("LICENSE");
+		expect(license).toMatch(/^MIT License\n\nCopyright \(c\) \d{4} Segutrends\n/);
+		const workspace = [
+			".",
+			"packages/adminui",
+			"examples/sveltekit",
+			"examples/native-spike",
+			"examples/workers/global",
+			"examples/workers/tenant",
+		];
+		const published = [
+			"packages/contracts",
+			"packages/core",
+			"packages/sdk",
+			"packages/adapter-firebase",
+			"packages/cli",
+		];
+		for (const dir of [...workspace, ...published]) {
+			expect((packageJson(dir) as { license?: string }).license, dir).toBe("MIT");
+		}
+		for (const dir of published) expect(read(`${dir}/LICENSE`), dir).toBe(license);
+		// A generated project belongs to its author, so the starter carries no license.
+		expect(read("packages/cli/templates/starter/package.json")).not.toContain('"license"');
+	});
+
 	it("contracts has no dependencies", () => {
 		expect(dependencyNames("packages/contracts")).toEqual([]);
 	});
