@@ -32,7 +32,10 @@ describe("package contents", () => {
 		const files = contents(name);
 		expect(files.filter((file) => unwanted.test(file))).toEqual([]);
 		const shipped = files.filter((file) => !file.startsWith("package/dist/") && !file.startsWith("package/templates/"));
-		expect(shipped.filter((file) => file !== "package/README.md")).toEqual(["package/package.json"]);
+		expect(shipped.filter((file) => file !== "package/README.md").sort()).toEqual([
+			"package/LICENSE",
+			"package/package.json",
+		]);
 		expect(files.some((file) => file.startsWith("package/dist/") && file.endsWith(".js"))).toBe(true);
 		const text = sh(consumer.packs, "tar", ["-xzOf", tarball(name)]).stdout;
 		expect(secretText.test(text)).toBe(false);
@@ -42,6 +45,7 @@ describe("package contents", () => {
 		const text = manifest(name);
 		expect(text).not.toContain("workspace:");
 		expect(text).not.toContain("./src/");
+		expect(JSON.parse(text).license).toBe("MIT");
 	});
 });
 

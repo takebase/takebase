@@ -1,5 +1,6 @@
 {
 	"name": "@takebase/example-global",
+	"license": "MIT",
 	"private": true,
 	"type": "module",
 	"scripts": {

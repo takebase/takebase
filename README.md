@@ -39,7 +39,6 @@ Other versions, operating systems and browsers are untested. A generated project
 
 ### Open before a public release
 
-- **License:** none chosen, so no package carries one (SEGU-239).
 - **Security contact:** not set; see [Reporting a vulnerability](#reporting-a-vulnerability).
 - **Publication:** package versions and `private: true` stay as they are until then.
 
@@ -434,4 +433,10 @@ Takebase has had no external audit or formal certification, and its tests do not
 
 ## Contributing
 
+Contributions are accepted under the [Developer Certificate of Origin](https://developercertificate.org): sign off each commit with `git commit -s`. There is no CLA.
+
 Development happens on the Gitea repository, which runs CI and mirrors to GitHub. Branches are named `feature/<ISSUE-KEY>-<description>` and commit subjects start with the issue key.
+
+## License
+
+MIT, copyright Segutrends. See [`LICENSE`](LICENSE). Each published package ships the same file.

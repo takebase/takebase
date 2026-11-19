@@ -1,5 +1,6 @@
 {
 	"name": "@takebase/core",
+	"license": "MIT",
 	"version": "0.0.0",
 	"private": true,
 	"description": "Takebase framework core for Cloudflare Workers",
