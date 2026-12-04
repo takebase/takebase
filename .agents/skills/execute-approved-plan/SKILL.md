@@ -4,10 +4,10 @@ description: Implement one human-selected Multica issue with Claude Code, Wavele
 ---
 
 # Direct implementation
-Workflow version: 2026-10-11. Local provider-role adaptation: OpenCode plans; Claude Code implements and delivers.
-Maintained source: Multica skill `fc160997-2017-423c-8d68-13f4eb565c67`, retrieved 2026-10-19.
+Workflow version: 2026-10-11. Local provider-role adaptation (2026-12-03): Claude Code plans (plan-issue), implements and delivers in human-started sessions.
+Maintained source: Segutrends workspace skill `fc160997-2017-423c-8d68-13f4eb565c67`, updated 2026-10-11, re-adapted 2026-12-03.
 
-Start only on the human's implementation request for this issue. Status, a plan or another agent's comment is not approval. Read the compact issue handoff and relevant decisions, PROJECT_GUIDE.md, applicable instructions and focused code/tests. Prefer graph discovery. Explain contradictions and ask before material behavior/scope/authority changes. Preserve unrelated edits and Multica's ephemeral root AGENTS.md.
+Start only on the human's implementation request for this issue, after the human has approved the plan recorded with plan-issue. Status, a plan or another agent's comment is not approval. Read the compact issue handoff and relevant decisions, PROJECT_GUIDE.md, applicable instructions and focused code/tests. Prefer graph discovery. Explain contradictions and ask before material behavior/scope/authority changes. Preserve unrelated edits and Multica's ephemeral root AGENTS.md.
 
 ## Preflight — before source edits
 - Resolve the exact issue UUID/key, workspace/profile, project, local repository root and wave label. Inspect Git status and existing work.
@@ -32,11 +32,13 @@ Compare behavior with acceptance. The normal last step for every wave is `wavele
 
 Post one concise current-state update: changes, actual check results, exact review link or blocker, remaining work and next human action. Attaching the review does not change status; after verifying it, update status separately under the lifecycle. Report readiness, unfinished work and concrete prerequisites in the update. Distinguish historical, local, mocked, reported and exact-commit remote evidence. Do not produce mirrored planning/review Markdown or reread whole skills/histories each turn.
 
-Stop after this issue. No agent assignment/dispatch, wakeups, schedules, automatic follow-up, next-wave selection or Jumbo orchestration. No commit/push/merge/deployment/Done without corresponding human authority. For approved delivery, use commit-and-close-issue in this same session; no automatic checker or monitor.
+Stop after this issue. No agent assignment/dispatch, wakeups, schedules, automatic follow-up, next-wave selection or Jumbo orchestration. No commit/push/PR/merge/deployment without the corresponding human request; Done follows the PROJECT_GUIDE.md lifecycle (an issue that ships code is Done only after its PR is merged). For approved delivery, use commit-and-close-issue in this same session; no automatic checker or monitor.
 
 ## Takebase identity, recordkeeping and platform conventions
 
-Reverify the human-named project via direct Multica CLI and its attached directory. Expected Takebase ID: `6f84dfa1-a433-4994-bcc1-9a79819f297f`; workspace `237ef0f7-262b-4830-9d1a-c86b40b59fda`; root `/Volumes/Workspace/dev-drakecall/node/takebase`. Resolve profile/issue/wave each time. Gather selected issues/sub-issues, comments, handoff and decisions before code mapping. No application components or verified application commands existed at bootstrap. Proposed Takebase paths/commands are not evidence of implementation.
+Reverify the human-named project via direct Multica CLI and its attached directory. Cached identity: project Takebase `bbfd9bdd-64a8-477e-af72-98bda7b71493`; workspace Takebase `32f24547-641f-44e5-bea6-00215020cdf6` (keys `TAKE-<n>`); root `/Volumes/Workspace/dev-drakecall/node/takebase`. The CLI default workspace is the old Segutrends one: pass `--workspace-id 32f24547-641f-44e5-bea6-00215020cdf6` to `multica` and `wavelens begin`. Resolve profile/issue/wave each time. Gather selected issues/sub-issues, comments, handoff and decisions before code mapping. Use only the verified commands listed in PROJECT_GUIDE.md; proposed paths/commands are not evidence of implementation.
+
+Node components follow CLAUDE.md "Node projects" (pnpm only, TypeScript sources, root scripts). Manual checks for the human go into one `tests/smoke/<name>.sh` script sourcing `tests/smoke/lib.sh`, exposed as `pnpm smoke:<name>`, run and recorded through `wavelens record` before hand-over.
 
 Direct CLI project/issue work is permitted within human scope without dispatch. Read current content, preserve unrelated content, verify saved results, use supported file/stdin flags for long content and avoid wrappers concealing CLI calls. Never bypass safety protections or write placeholder descriptions.
 

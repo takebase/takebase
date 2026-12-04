@@ -3,15 +3,15 @@
 @PROJECT_GUIDE.md
 @JUMBO.md
 
-OpenCode plans interactively. Claude Code implements the human-selected issue. Multica holds accepted plans, decisions, progress, and verification evidence.
+Claude Code plans the human-selected issue interactively and, after the human approves the plan, implements it. Multica holds accepted plans, decisions, progress, and verification evidence.
 
 ## Resolve the current project
 
 If the human has not explicitly named the current Multica project, ask: "Which Multica project should I use for this folder?" Wait for the answer. Use the Multica CLI to resolve its project and workspace IDs and verify that its attached local directory matches the current repository root. Never assume a project name, ID, workspace, issue key, or machine path from a different project. Stop on a missing or mismatched attachment.
 
-The bootstrap-verified identity is Takebase (`6f84dfa1-a433-4994-bcc1-9a79819f297f`), workspace Segutrends (`237ef0f7-262b-4830-9d1a-c86b40b59fda`), root `/Volumes/Workspace/dev-drakecall/node/takebase`. Reverify it; stored identity is not permission to skip the CLI or human selection. Current components and verified commands are listed in PROJECT_GUIDE.md. The human initialized Git during setup and HEAD was verified; preserve that history. Do not bypass a missing Wavelens implementation baseline.
+Cached identity, verified 2026-12-03 (TAKE-42): project Takebase (`bbfd9bdd-64a8-477e-af72-98bda7b71493`) in workspace Takebase (`32f24547-641f-44e5-bea6-00215020cdf6`, issue keys `TAKE-<n>`), root `/Volumes/Workspace/dev-drakecall/node/takebase`. The CLI's default workspace is still the old Segutrends one, whose Takebase project (`6f84dfa1-…`, `SEGU-` keys) is cancelled as moved: pass `--workspace-id 32f24547-641f-44e5-bea6-00215020cdf6` to every `multica` call and to `wavelens begin`. Treat stored IDs, paths, components and Git state as cached context to reverify through the CLI and filesystem; stored identity is not permission to skip the CLI or human selection. After a move, compare the human-given location, the Git root and the Multica attachment; report stale paths and stop on an unresolved mismatch. Current components and verified commands are listed in PROJECT_GUIDE.md. Preserve Git history, verify HEAD, and never bypass a missing Wavelens implementation baseline.
 
-Read PROJECT_GUIDE.md, JUMBO.md, applicable component instructions, and the local skill for the requested work. Before source edits read `.agents/skills/execute-approved-plan/SKILL.md`. For separately authorized Git delivery read `.agents/skills/commit-and-close-issue/SKILL.md` in the same implementing session.
+Read PROJECT_GUIDE.md, JUMBO.md, applicable component instructions, and the local skill for the requested work. For a planning request read `.agents/skills/plan-issue/SKILL.md` and stop at the recorded plan; implementation waits for the human's approval. Before source edits read `.agents/skills/execute-approved-plan/SKILL.md`. For separately authorized Git delivery read `.agents/skills/commit-and-close-issue/SKILL.md` in the same implementing session.
 
 ## Multica CLI access
 
@@ -67,6 +67,16 @@ Apply these conventions to source and tests in Cloudflare Worker components when
 - Every execution outside a fetch request, including cron handlers, queue consumers, and Workflow steps, opens its own `runInRequest` scope. Each RPC entrypoint method also opens its own scope.
 - Preserve established platform structure and read current platform documentation and configuration before implementing compatibility changes. Apply these rules within the human-approved work; report conflicts with the current architecture instead of silently performing a broad migration.
 
+## Node projects
+
+Apply to every component with a `package.json`. These are the house rules; the global `node` skill and its `scripts/node-check` enforce the same ones.
+
+- pnpm only: `pnpm install`, `pnpm add`, `pnpm dlx`. Never npm, npx or yarn, and never commit `package-lock.json` or `yarn.lock`. `package.json` names pnpm in `packageManager`.
+- Sources are TypeScript (`.ts`/`.tsx`, config files `*.config.ts`). Never write new `.js`/`.mjs`/`.cjs` source files; generated build output is fine. Run scripts as TypeScript (`node file.ts` on the current LTS, or `pnpm dlx tsx file.ts`).
+- Node is the latest LTS, pinned in `.nvmrc` and `engines.node`. Run `~/dev-personal/agent-stack/skills/node/scripts/node-check --repo <component>` when creating or upgrading a component; it prints the current LTS and what to fix.
+- Every app or tool runs through named scripts in the root `package.json`; add a missing one there rather than working around it.
+- `PROJECT_GUIDE.md` "Node baseline" lists what this project still has to fix. Migrating existing files (version pins, `engines`) is its own issue; do not mix it into unrelated work.
+
 ## Manual checks for the human: one smoke script, not copy-paste
 
 After each section, give the human one command to run, never a list of commands to copy and paste.
@@ -76,6 +86,7 @@ After each section, give the human one command to run, never a list of commands 
 - Acceptance steps only: static checks, the stack's health and the acceptance journey. Per-section wiring checks are one-off and are not kept in the script; security details belong in the automated tests.
 - Keep it simple: plain steps, each printing PASS or FAIL, then a total. No frameworks, options or extra machinery beyond `--quick`. Extend an existing script when the feature fits; add a new one only for a new feature.
 - The script starts and stops the local stack itself (`pnpm dev:stack:stop`). When a step truly needs a second terminal, the script says so with `second_window` and waits for Enter.
+- The script never prints tokens, passwords or secrets, and never runs stateful checks in parallel with a running stack.
 - Run the script yourself before handing it over, and record it with `wavelens record`.
 
 Planning, issue status, and generated prompts do not authorize implementation. Preserve unrelated work and component instructions. Root AGENTS.md is temporary Multica context; never create, edit, delete, restore, stage, or commit it as durable guidance. Do not invoke Jumbo lifecycle/delegation commands or dispatch agents, wakeups, schedules, or automatic follow-up. Commit, push, pull request, merge, and deploy require the corresponding human request. Routine issue statuses and Done follow the selected-issue lifecycle.

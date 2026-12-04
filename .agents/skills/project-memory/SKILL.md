@@ -1,17 +1,15 @@
 ---
 name: project-memory
-description: Use Jumbo as OpenCode's accepted project knowledge, with Multica as the task and progress record and Claude Code reading static guidance.
+description: Keep accepted durable Takebase knowledge in JUMBO.md, with Multica as the task and progress record; Claude Code reads and, on request, edits the file but never runs Jumbo commands.
 ---
 
-# OpenCode project memory
-Maintained source: Multica skill `2540b399-c80b-44a4-b734-8b3c70dce8f2`, retrieved 2026-10-19. Provider roles adapted locally: OpenCode plans; Claude Code implements and delivers.
+# Project memory
+Maintained source: Segutrends workspace skill `project-memory` (`2540b399-c80b-44a4-b734-8b3c70dce8f2`, updated 2026-10-07), re-adapted 2026-12-03. Provider roles: Claude Code plans, implements and delivers; OpenCode is no longer the planner.
 
-OpenCode may search existing Jumbo memory for accepted architecture decisions, invariants, components, dependencies, and reusable guidelines. Verify historical information against current code and human decisions. Use narrow searches rather than full memory dumps.
+`JUMBO.md` holds accepted architecture decisions, invariants, components, dependencies and reusable guidelines. Verify historical entries against current code and human decisions before relying on them.
 
-Capture accepted durable knowledge only when the human requests it or the agreed planning workflow includes it. Link the relevant Multica issue. Update an existing matching record rather than duplicating it. Do not store full plans, raw conversations, temporary task status, secrets, credentials, or customer-sensitive data.
+Capture accepted durable knowledge only when the human requests it or accepts a decision during planning (plan-issue). Edit the matching `JUMBO.md` entry in place rather than duplicating it, date it and name the issue key. Do not store full plans, raw conversations, temporary task status, secrets, credentials or customer-sensitive data.
 
-Multica holds current plans, decisions, progress, and check results. Jumbo is not a roadmap or task scheduler. Do not run its session, goal, work, worker, or delegation lifecycle commands.
+Multica holds current plans, decisions, progress and check results. Jumbo is not initialized for Takebase; never install, initialize or run Jumbo session, goal, work, worker or delegation commands. Continue from repository evidence and Multica.
 
-If Jumbo is absent or unhealthy, continue from repository evidence and Multica. Do not install, initialize, or repair it without a setup request explicitly authorizing that operation; the Takebase bootstrap does not authorize Jumbo initialization. Claude Code treats JUMBO.md as static guidance and never runs Jumbo commands.
-
-Read PROJECT_GUIDE.md and reverify the human-named project/workspace/root through the CLI before project recordkeeping. The Takebase root is `/Volumes/Workspace/dev-drakecall/node/takebase`; project `6f84dfa1-a433-4994-bcc1-9a79819f297f`; workspace `237ef0f7-262b-4830-9d1a-c86b40b59fda`. Stored identity does not select a wave or authorize work. Direct Multica recordkeeping is permitted within the human's scope, without dispatch: preserve unrelated content and verify saved results. Never treat planned Takebase components or CLI commands as verified implementations.
+Read PROJECT_GUIDE.md and reverify the project before recordkeeping. Cached identity: project Takebase `bbfd9bdd-64a8-477e-af72-98bda7b71493`, workspace `32f24547-641f-44e5-bea6-00215020cdf6` (keys `TAKE-<n>`; pass `--workspace-id` because the CLI default is the old Segutrends workspace), root `/Volumes/Workspace/dev-drakecall/node/takebase`. Stored identity does not select a wave or authorize work. Preserve unrelated content and verify saved results.

@@ -2,12 +2,14 @@
 
 ## Project identity
 
-- Multica project: **Takebase** (`6f84dfa1-a433-4994-bcc1-9a79819f297f`).
-- Workspace: **Segutrends** (`237ef0f7-262b-4830-9d1a-c86b40b59fda`).
-- Attached local project root: `/Volumes/Workspace/dev-drakecall/node/takebase`.
+Cached context, verified 2026-12-03 in setup issue **TAKE-42**; reverify before work:
+
+- Multica project: **Takebase** (`bbfd9bdd-64a8-477e-af72-98bda7b71493`).
+- Workspace: **Takebase** (`32f24547-641f-44e5-bea6-00215020cdf6`), issue prefix `TAKE`.
+- Attached local project root (`local_directory` resource): `/Volumes/Workspace/dev-drakecall/node/takebase`.
 - Product: **Takebase**, a Cloudflare-native, PocketBase-inspired backend framework. Project and product share the name (npm scope `@takebase`, repository `takebase/takebase`). Older text calling it EdgeKit refers to the same product.
-- Bootstrap audit: **SEGU-206**. Existing product umbrella: **SEGU-205**. Neither selects or authorizes an implementation wave.
-- CLI reads during bootstrap used the existing default profile with no profile override. Resolve the actual profile for each implementation handoff; never invent a profile name.
+- History: until 2026-11-20 the project lived in workspace Segutrends (`237ef0f7-262b-4830-9d1a-c86b40b59fda`) as project `6f84dfa1-a433-4994-bcc1-9a79819f297f`, now cancelled as "[Moved to Takebase] Takebase". Its issues moved to `TAKE-` keys (e.g. bootstrap audit SEGU-206 → TAKE-6, umbrella SEGU-205 → TAKE-5). `SEGU-` keys in the sections below, in commits and in branches refer to those moved issues; find the TAKE key by title.
+- The Multica CLI's default workspace (`~/.multica/config.json`) is still Segutrends: pass `--workspace-id 32f24547-641f-44e5-bea6-00215020cdf6` to every `multica` command and to `wavelens begin`. No profile is configured; never invent a profile name.
 
 Verify stored identity against the authenticated Multica CLI and the current folder before work. If the human has not named the current project, ask which project to use. Read the active workspace, named project and attached resources; stop if the local directory is missing, inaccessible, ambiguous or mismatched. Never reuse another project's identity.
 
@@ -18,13 +20,13 @@ Verify stored identity against the authenticated Multica CLI and the current fol
 3. The human-selected Multica issue, relevant sub-issues, latest comments, compact handoff, accepted plan and decisions.
 4. Relevant configuration and graph-discovered code/tests, once application components exist.
 
-OpenCode plans interactively; the human starts Claude Code to implement the selected issue. Multica records accepted plans, current task state, decisions, progress and evidence. Jumbo holds accepted durable knowledge, not task state. Claude Code reads `JUMBO.md` but never invokes Jumbo commands. No agents, squads, schedules, wakeups, autopilots or automatic follow-up.
+The human starts Claude Code and names the issue. Claude Code plans it interactively, records the plan and implementation brief in the issue, and stops; it implements only after the human approves the plan, in a human-started session. OpenCode is no longer the planner (changed 2026-12-03, TAKE-42). Multica records accepted plans, current task state, decisions, progress and evidence. `JUMBO.md` holds accepted durable knowledge, not task state; Claude Code never invokes Jumbo commands. No agents, squads, schedules, wakeups, autopilots or automatic follow-up.
 
-Use `.agents/skills/plan-opencode-handoff/SKILL.md` for planning, `execute-approved-plan/SKILL.md` before implementation, `multica-harness-flow/SKILL.md` for recordkeeping, `project-memory/SKILL.md` for durable knowledge, and `commit-and-close-issue/SKILL.md` only after separate delivery authorization.
+Use `.agents/skills/plan-issue/SKILL.md` for planning, `execute-approved-plan/SKILL.md` before implementation, `multica-harness-flow/SKILL.md` for recordkeeping, `project-memory/SKILL.md` for durable knowledge, and `commit-and-close-issue/SKILL.md` only after separate delivery authorization. The older `.agents/skills/plan-opencode-handoff/` is superseded by `plan-issue` and kept until the human asks to delete it. Work is planned as milestones and waves (global `waves-milestones` skill): one wave = one branch, one Wavelens review, one PR.
 
 ## Direct Multica CLI access
 
-The current OpenCode or Claude session may use direct `multica` commands for the human's requested project/issue work: reading context, updating descriptions and accepted plans, approved issue creation/updates and progress comments. No-agent rules do not prohibit recordkeeping. Read existing content, preserve unrelated work and read back saved results. Never save placeholder examples as actual descriptions.
+The current Claude Code session may use direct `multica` commands for the human's requested project/issue work: reading context, updating descriptions and accepted plans, approved issue creation/updates and progress comments. No-agent rules do not prohibit recordkeeping. Read existing content, preserve unrelated work and read back saved results. Never save placeholder examples as actual descriptions.
 
 Use the installed CLI's `--help` contract. Prefer direct CLI arguments and supported file/stdin flags for long issue descriptions/comments; `project update` currently supports `--description`. Avoid interpreter wrappers concealing CLI operations. If a command is blocked, inspect its actual reason and use available safety diagnostics for a clearer direct command. Never disable secret protections, hide a rejected operation or change authentication to bypass restrictions.
 
@@ -59,7 +61,7 @@ Before implementation edits:
 
 1. Resolve exact issue/repository/workspace/profile/wave identity and inspect Git status plus existing edits.
 2. Run `wavelens status --repo /Volumes/Workspace/dev-drakecall/node/takebase`.
-3. If no active wave, run `wavelens begin <human-selected-issue-key> --repo /Volumes/Workspace/dev-drakecall/node/takebase --wave <agreed-label> --profile <resolved-profile> --workspace-id 237ef0f7-262b-4830-9d1a-c86b40b59fda`.
+3. If no active wave, run `wavelens begin <human-selected-issue-key> --repo /Volumes/Workspace/dev-drakecall/node/takebase --wave <agreed-label> --workspace-id 32f24547-641f-44e5-bea6-00215020cdf6` (add `--profile <resolved-profile>` only if a profile is actually configured).
 4. Recheck status and require matching metadata plus a recorded pre-edit baseline. Fill placeholders from the selected issue before emitting an execution prompt. Never replace another wave automatically. If issue edits already exist without a baseline, stop and agree retrospective scope.
 5. Stop before edits on missing tooling, authorization, identity, data permission or baseline. Do not initialize Git, create an initial commit or install tools just to bypass preflight.
 
@@ -84,7 +86,18 @@ Do not mark an unfinished issue Done at a section checkpoint, close an unfinishe
 
 Wavelens publication itself does not change status. After verifying the review attachment, the current session updates the issue separately through Multica under this standing lifecycle rule.
 
-Segutrends status keys observed on 2026-10-19 (`multica issue status` rejects unknown keys with the valid list): `backlog`, `todo`, `planning`, `spec_review`, `awaiting_approval`, `building`, `in_progress`, `verifying`, `in_review`, `blocked`, `done`, `cancelled`, plus autopilot keys that this workflow never uses. There is no `error` key; use `blocked`. Change status with `multica issue status <issue> <key> --no-start` so no agent run starts, then read the issue back to verify.
+Takebase workspace status keys observed on 2026-12-03 (`multica issue status` rejects unknown keys with the valid list): only the built-in `backlog`, `todo`, `in_progress`, `in_review`, `blocked`, `done`, `cancelled`. Until the workspace adds custom statuses, map the lifecycle onto them:
+
+| Lifecycle step | Key |
+| --- | --- |
+| Planning | `in_progress` |
+| Awaiting Approval | `in_review` (the recorded plan waits for the human) |
+| In Progress/Building | `in_progress` |
+| In Review | `in_review` |
+| Blocked/Error | `blocked` |
+| Done | `done` |
+
+Recheck the valid list before relying on this table. Change status with `multica issue status <issue> <key> --no-start --workspace-id 32f24547-641f-44e5-bea6-00215020cdf6` so no agent run starts, then read the issue back to verify.
 
 ## Conditional Worker coding conventions
 
@@ -100,7 +113,9 @@ The example Workers under `examples/workers/` (Wave 1-2) follow these rules. App
 
 ## Verified setup commands versus future commands
 
-Verified CLI contracts/reads during bootstrap: `multica workspace get --output json`, `multica project list --output json`, `multica project resource list 6f84dfa1-a433-4994-bcc1-9a79819f297f --output json`, `multica issue list --project 6f84dfa1-a433-4994-bcc1-9a79819f297f --output json`, `multica skill list --output json`, and skill reads with `--with-content`.
+Verified CLI reads in the 2026-12-03 re-bootstrap (TAKE-42), each with `--workspace-id 32f24547-641f-44e5-bea6-00215020cdf6`: `multica workspace get <ws> --output json`, `multica project get bbfd9bdd-64a8-477e-af72-98bda7b71493 --output json`, `multica project resource list bbfd9bdd-64a8-477e-af72-98bda7b71493 --output json`, `multica issue list --project bbfd9bdd-64a8-477e-af72-98bda7b71493 --output json`, `multica issue create … --description-stdin` and `multica skill list --output json`. The maintained workflow skills (`plan-opencode-handoff`, `execute-approved-plan`, `multica-harness-flow`, `commit-and-close-issue`, `project-memory`) exist only in the Segutrends workspace (`--workspace-id 237ef0f7-262b-4830-9d1a-c86b40b59fda`); the Takebase workspace has only `bootstrap-project`.
+
+Wavelens on 2026-12-03: wave 8-1 for SEGU-239 (the MIT license, merged in `28953ec`) is still active with its review published. Its own message says to run `wavelens close` once the review is published and the work merged; the human closes it before the next `wavelens begin`.
 
 Initially `git status --short` reported no Git repository. The human subsequently initialized Git; setup verified the correct root and HEAD `947297e24e4b596a7931aeb6f98a1153d67878ab`. Preserve that history. Wavelens is installed at `/Users/fernandoleal/.local/bin/wavelens`, but baseline/review functionality is not validated by setup. Wave 1-1 (SEGU-207) later exercised `begin`, `record`, and `preview --no-open --publish` successfully with the unprofiled Multica configuration (no `--profile`); `preview` also writes a local copy under `reviews/`, which is git-ignored. An implementation still requires its own matching pre-edit baseline. Jumbo is not initialized; bootstrap does not initialize it.
 
@@ -213,11 +228,36 @@ Not exercised: `wrangler d1 time-travel restore`, a Pages rollback, and a cutove
 
 `takebase.jsonc` names the environments. Remote commands refuse names outside `namePrefix` and pin Wrangler to `CLOUDFLARE_ACCOUNT_ID` from the secrets file. `staging:migrate` is gone; `staging:deploy` and `staging:check` call the CLI.
 
+## Quality gates
+
+Checked 2026-12-03 (TAKE-42): there is no `.pre-commit-config.yaml` at the root. **Quality gates missing: run add-quality-gates** (a separate human request). Setup did not create the config, install pre-commit or touch Git hooks.
+
+Quality gates: one-time machine setup (human). The human runs this once per machine; agents never do:
+
+```sh
+brew install pre-commit                          # plus the tools the gates report missing, e.g. shellcheck shfmt goimports
+pre-commit init-templatedir ~/.git-template      # every new clone gets the hooks
+git config --global init.templateDir ~/.git-template
+pre-commit install                               # once in clones made before that setup
+```
+
+## Node baseline
+
+Checked 2026-12-03 (TAKE-42) with `~/dev-personal/agent-stack/skills/node/scripts/node-check --repo <dir>` against Node LTS **v26.14.0 (Lithium, major 26)**. The local Node is v26.13.1, which is on the LTS line. Older "verified" entries above used Node 24.21.0. Every component passes pnpm-lockfile and no-`.js`/`.mjs`/`.cjs`-source checks. Root `packageManager` is `pnpm@12.15.0`.
+
+- Root `.`: FIX no `.nvmrc` (`26`); FIX no `engines.node` (`">=26"`).
+- `packages/cli` and `packages/cli/templates/starter`: FIX `engines.node` is `">=24"`, change to `">=26"`; FIX no `.nvmrc`; FIX no `packageManager`.
+- `examples/native-spike`, `examples/sveltekit`, `examples/workers/global`, `examples/workers/tenant`, `packages/adapter-firebase`, `packages/adminui`, `packages/contracts`, `packages/core`, `packages/sdk`, `packages/cli/templates/starter/app`, `packages/cli/templates/starter/workers/global`, `packages/cli/templates/starter/workers/tenant`: FIX no `.nvmrc`; FIX no `engines.node`; FIX no `packageManager`.
+
+Migration is its own issue. Suggested scope: root `.nvmrc` and `engines.node` for the workspace, and `engines` bumped in the CLI and its starter template, which ships to users. Whether workspace members need their own `.nvmrc`/`packageManager` or inherit the root's is a decision for that issue, since `node-check` checks each folder on its own.
+
 ## Git branches and Gitea CI mapping
 
 The Git default branch is `master` (not `main`). Remote `origin` is the Gitea repository `ssh://git@gitea.home.lan:2222/takebase/takebase.git`; Gitea runs CI and push-mirrors to GitHub.
 
-Commit each issue's work on its own branch named `feature/<ISSUE-KEY>-<short-description>`, for example `feature/SEGU-208-scaffold-workspace`. Use the exact Multica issue key as shown (uppercase prefix, e.g. `SEGU-208`) followed by a short lowercase kebab-case description. Gitea Actions results for the branch are reported back to that Multica issue through the key, so never omit or alter it. Create the branch from current `master` when authorized delivery starts; do not commit issue work directly to `master`. Every commit subject starts with the issue key: `<ISSUE-KEY>: <imperative summary>` (e.g. `SEGU-208: Scaffold the pnpm workspace`). Wavelens reviews stay attached to the Multica issue only; `/reviews/` is git-ignored and never committed. Feature branches land on `master` through a Gitea pull request whose title carries the issue key, never by pushing or merging directly to `master`. Pushing, opening a pull request and merging to `master` each still require the matching human request.
+CI on 2026-12-03: the repo's own `.gitea/workflows/ci.yml` was removed in `471b664` ("Run CI once through the shared Security Review"). CI now runs through the shared Security Review, configured by `.gitea/ci.json` (root `typecheck`, `test` and `build` scripts). TAKE-41 (In Review) adds `.gitea/multica.json` with this project's ID so the gate's results reach the Takebase project. After every push, run `follow-ci wait` and act on its exit code (global AGENTS.md "CI").
+
+Commit each issue's work on its own branch named `feature/<ISSUE-KEY>-<short-description>`, for example `feature/TAKE-42-workflow-guidance` (issues created before the workspace move used `SEGU-` keys, e.g. `feature/SEGU-208-scaffold-workspace`). Use the exact Multica issue key as shown (uppercase prefix, e.g. `TAKE-42`) followed by a short lowercase kebab-case description. Gitea Actions results for the branch are reported back to that Multica issue through the key, so never omit or alter it. Create the branch from current `master` when authorized delivery starts; do not commit issue work directly to `master`. Every commit subject starts with the issue key: `<ISSUE-KEY>: <imperative summary>` (e.g. `TAKE-42: Re-bootstrap the workflow guidance`). Wavelens reviews stay attached to the Multica issue only; `/reviews/` is git-ignored and never committed. Feature branches land on `master` through a Gitea pull request whose title carries the issue key, never by pushing or merging directly to `master`. Pushing, opening a pull request and merging to `master` each still require the matching human request.
 
 ## Durable instruction ownership
 
