@@ -15,11 +15,12 @@ Project Takebase `bbfd9bdd-64a8-477e-af72-98bda7b71493`, workspace Takebase `32f
 
 ## Plan
 
-1. Move the issue to the Planning status (see PROJECT_GUIDE.md "Selected issue status lifecycle" for the key) with `multica issue status <key> <status> --no-start --workspace-id <ws>` and read it back.
-2. Read the selected issue, its parent milestone and sub-issues, the latest comments, accepted decisions, PROJECT_GUIDE.md, JUMBO.md and applicable component instructions. Then map the affected code with CodeGraph (`codegraph_explore`) first and codebase-memory-mcp next; use `rg`, `ast-grep` or direct reads only for configs, docs or graph gaps.
-3. Explain the understood goal and existing behavior. Recommend defaults; ask only questions that change behavior, scope, compatibility or risk. Do not reopen accepted decisions or map the whole project unless asked. Size the work as waves (global `waves-milestones` skill): about 8 files and 400 changed lines per wave, one purpose.
-4. Record the agreed plan on the issue with the Multica CLI (`--description-stdin`/`--description-file` or `multica issue comment`), preserving unrelated content, and read it back. Keep one concise current-state section: accepted decisions, completed/remaining work, evidence and the next human action.
-5. Move the issue to Awaiting Approval and stop. Planning alone does not complete an implementation issue and does not authorize implementation.
+1. Read the selected issue with `multica issue get <key> --workspace-id <ws> --output json` and confirm it belongs to project `bbfd9bdd-64a8-477e-af72-98bda7b71493`; stop on a mismatch without changing anything.
+2. Move the issue to the Planning status (see PROJECT_GUIDE.md "Selected issue status lifecycle" for the key) with `multica issue status <key> <status> --no-start --workspace-id <ws>` and read it back.
+3. Read its parent milestone and sub-issues, the latest comments, accepted decisions, PROJECT_GUIDE.md, JUMBO.md and applicable component instructions. Then map the affected code with CodeGraph (`codegraph_explore`) first and codebase-memory-mcp next; use `rg`, `ast-grep` or direct reads only for configs, docs or graph gaps.
+4. Explain the understood goal and existing behavior. Recommend defaults; ask only questions that change behavior, scope, compatibility or risk. Do not reopen accepted decisions or map the whole project unless asked. Size the work as waves (global `waves-milestones` skill): about 8 files and 400 changed lines per wave, one purpose.
+5. Record the agreed plan on the issue with the Multica CLI (`--description-stdin`/`--description-file` or `multica issue comment`), preserving unrelated content, and read it back. Keep one concise current-state section: accepted decisions, completed/remaining work, evidence and the next human action.
+6. Move the issue to Awaiting Approval and stop. Planning alone does not complete an implementation issue and does not authorize implementation.
 
 ## Compact implementation brief
 

@@ -11,7 +11,7 @@ Start only on the human's implementation request for this issue, after the human
 
 ## Preflight — before source edits
 - Resolve the exact issue UUID/key, workspace/profile, project, local repository root and wave label. Inspect Git status and existing work.
-- Run wavelens status --repo <root>. If no active wave, run wavelens begin <issue-key> --repo <root> --wave <label> --profile <profile> --workspace-id <workspace-id>, then recheck status.
+- Run wavelens status --repo <root>. If no active wave, run wavelens begin <issue-key> --repo <root> --wave <label> --workspace-id <workspace-id> (add --profile <profile> only if a profile is actually configured; Takebase has none), then recheck status.
 - Verify active wave metadata matches this root, issue UUID and workspace, and records the baseline before these edits. Resume a matching wave; never --replace a different wave without approval.
 - Default begin captures HEAD plus the existing dirty tree, excluding prior-wave/unrelated edits. If this issue's edits already exist without a baseline, stop and agree a retrospective scope; do not treat begin-after-edit as a complete review.
 - If tooling/authentication, workspace identity, baseline or applicable data permission is missing, report it on this issue and stop before edits. Do not install tools, change providers, alter Git history or bypass protections to satisfy preflight.
