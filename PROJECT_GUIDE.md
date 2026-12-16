@@ -45,7 +45,7 @@ The Takebase monorepo tree and CLI in the Multica project description are **plan
 
 For any component created with an official platform generator, preserve its established layout, entry points, configuration, scripts, tests, emulators and deployment mechanisms. Discover actual components; do not assume an `apps/` layout or pre-existing Cloudflare/Firebase setup. Do not collapse components into a single file, move entry points or invent parallel build/run/deploy tooling. Reinitialization, overwriting generated configuration or departing from established platform structure requires explicit human approval. Use official generators only for separately authorized scaffolding.
 
-Use graph-first code discovery: CodeGraph when indexed, plus codebase-memory-mcp search/trace/snippets. A `.codegraph/` directory is present; that alone does not prove a usable index. Text search/direct reads are fallbacks for configuration, documentation or graph gaps. Do not initialize an index or repair tooling without authorization.
+Use graph-first code discovery: CodeGraph first, then codebase-memory-mcp search/trace/snippets (see "Code indexes" below). A missing `.codegraph/` is a setup gap: run `codegraph init` at the root (`/.codegraph/` is git-ignored). `rg` (text), `ast-grep` (code shapes) and direct reads are fallbacks for configuration, documentation or graph gaps. Do not install or repair the index tools themselves without authorization.
 
 ## Issue, handoff and test-plan requirements
 
@@ -241,9 +241,18 @@ git config --global init.templateDir ~/.git-template
 pre-commit install                               # once in clones made before that setup
 ```
 
+## Code indexes
+
+Checked 2026-12-16 (TAKE-42):
+
+- CodeGraph: already present (`.codegraph/` at the root, 371 files, 12,401 nodes); left as is.
+- codebase-memory: indexed as project `Volumes-Workspace-dev-drakecall-node-takebase` (8,539 nodes, 16,772 edges; incremental run, no changes).
+
+Re-running bootstrap refreshes this section.
+
 ## Node baseline
 
-Checked 2026-12-03 (TAKE-42) with `~/dev-personal/agent-stack/skills/node/scripts/node-check --repo <dir>` against Node LTS **v26.14.0 (Lithium, major 26)**. The local Node is v26.13.1, which is on the LTS line. Older "verified" entries above used Node 24.21.0. Every component passes pnpm-lockfile and no-`.js`/`.mjs`/`.cjs`-source checks. Root `packageManager` is `pnpm@12.15.0`.
+Checked 2026-12-16 (TAKE-42) with `~/.agent-stack/skills/node/scripts/node-check --repo <dir>` against Node LTS **v26.15.0 (Lithium, major 26)**; the 2026-12-03 check against v26.14.0 found the same fixes. The local Node is v26.13.1, which is on the LTS line. Older "verified" entries above used Node 24.21.0. Every component passes pnpm-lockfile and no-`.js`/`.mjs`/`.cjs`-source checks. Root `packageManager` is `pnpm@12.15.0`.
 
 - Root `.`: FIX no `.nvmrc` (`26`); FIX no `engines.node` (`">=26"`).
 - `packages/cli` and `packages/cli/templates/starter`: FIX `engines.node` is `">=24"`, change to `">=26"`; FIX no `.nvmrc`; FIX no `packageManager`.

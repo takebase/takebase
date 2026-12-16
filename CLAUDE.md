@@ -21,7 +21,7 @@ Use the installed CLI's supported flags. Prefer direct commands over interpreter
 
 ## One wave at a time
 
-Use CodeGraph (`codegraph_explore` or `codegraph explore`) when the repository is indexed, plus codebase-memory-mcp (`search_graph`, `trace_path`, `get_code_snippet`) for code discovery. Use text search or direct reads for configuration, documentation, or details the graphs do not cover. Use the Multica CLI for issue context and progress, and Wavelens for baselines, recorded checks, and visual reviews.
+For code discovery use CodeGraph (`codegraph_explore` or `codegraph explore`) first, then codebase-memory-mcp (`search_graph`, `trace_path`, `get_code_snippet`). If the project root has no `.codegraph/`, that is a setup gap: run `codegraph init` there (check `/.codegraph/` is git-ignored) rather than skipping CodeGraph. Use `rg` (text), `ast-grep` (code shapes) or direct reads only for configuration, documentation, or details the graphs do not cover. Use the Multica CLI for issue context and progress, and Wavelens for baselines, recorded checks, and visual reviews.
 
 1. The human names the wave and selects the issue. Do not choose or start work independently.
 2. Read the selected wave's issues, sub-issues, latest comments and handoff, accepted plan, and decisions using the Multica CLI. Then map the relevant code through the graphs.
@@ -73,7 +73,7 @@ Apply to every component with a `package.json`. These are the house rules; the g
 
 - pnpm only: `pnpm install`, `pnpm add`, `pnpm dlx`. Never npm, npx or yarn, and never commit `package-lock.json` or `yarn.lock`. `package.json` names pnpm in `packageManager`.
 - Sources are TypeScript (`.ts`/`.tsx`, config files `*.config.ts`). Never write new `.js`/`.mjs`/`.cjs` source files; generated build output is fine. Run scripts as TypeScript (`node file.ts` on the current LTS, or `pnpm dlx tsx file.ts`).
-- Node is the latest LTS, pinned in `.nvmrc` and `engines.node`. Run `~/dev-personal/agent-stack/skills/node/scripts/node-check --repo <component>` when creating or upgrading a component; it prints the current LTS and what to fix.
+- Node is the latest LTS, pinned in `.nvmrc` and `engines.node`. Run `~/.agent-stack/skills/node/scripts/node-check --repo <component>` when creating or upgrading a component; it prints the current LTS and what to fix.
 - Every app or tool runs through named scripts in the root `package.json`; add a missing one there rather than working around it.
 - `PROJECT_GUIDE.md` "Node baseline" lists what this project still has to fix. Migrating existing files (version pins, `engines`) is its own issue; do not mix it into unrelated work.
 
