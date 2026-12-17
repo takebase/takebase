@@ -32,7 +32,7 @@ Compare behavior with acceptance. The normal last step for every wave is `wavele
 
 Post one concise current-state update: changes, actual check results, exact review link or blocker, remaining work and next human action. Attaching the review does not change status; after verifying it, update status separately under the lifecycle. Report readiness, unfinished work and concrete prerequisites in the update. Distinguish historical, local, mocked, reported and exact-commit remote evidence. Do not produce mirrored planning/review Markdown or reread whole skills/histories each turn.
 
-Stop after this issue. No agent assignment/dispatch, wakeups, schedules, automatic follow-up, next-wave selection or Jumbo orchestration. No commit/push/PR/merge/deployment without the corresponding human request; Done follows the PROJECT_GUIDE.md lifecycle (an issue that ships code is Done only after its PR is merged and CI passed on the merge commit). For approved delivery, use commit-and-close-issue in this same session; no automatic checker or monitor.
+Stop after this issue. No agent assignment/dispatch, wakeups, schedules, automatic follow-up, next-wave selection or Jumbo orchestration. No commit/push/PR/deployment without the corresponding human request, and never merge: the human merges the PR; Done follows the PROJECT_GUIDE.md lifecycle (an issue that ships code is Done only after its PR is merged and CI passed on the merge commit). For approved delivery, use commit-and-close-issue in this same session; no automatic checker or monitor.
 
 ## Takebase identity, recordkeeping and platform conventions
 
