@@ -8,7 +8,7 @@ Maintained source: Segutrends workspace skill `ca91cc47-9f74-45f7-9ac2-54d4ad8af
 
 The Claude Code session that implemented the selected issue owns its approved delivery and closure. Reuse its context; do not dispatch another agent, start a fresh planning/review session, create a wakeup, or schedule retries.
 
-Read the issue and latest human instruction. Agree on the delivery scope once: local commit, target branch/remote, push, Gitea PR, required checks, and whether merge/closure are included. A combined human request can authorize several named steps without repeated approval between them. A Done-only request does not silently authorize push, PR, merge, or deployment; ask once for missing delivery authority. A commit-only request does not authorize closing. Routine statuses (In Review while the PR is open, Blocked on a failed push or CI, Done after merge) follow the lifecycle without a separate request.
+Read the issue and latest human instruction. Agree on the delivery scope once: local commit, target branch/remote, push, Gitea PR, required checks, and whether merge/closure are included. A combined human request can authorize several named steps without repeated approval between them. A Done-only request does not silently authorize push, PR, merge, or deployment; ask once for missing delivery authority. A commit-only request does not authorize closing. Routine statuses (In Review while the PR is open, Blocked on a failed push or CI, Done after merge and green CI on the merge commit) follow the lifecycle without a separate request.
 
 ## Git and Gitea delivery
 
@@ -25,7 +25,7 @@ On terminal CI failure/error, record failing checks and evidence and move the is
 
 ## Done and acceptance
 
-Start the approved delivery before marking Done. For an issue whose agreed completion includes Gitea delivery, require successful push and the required checks for that SHA, plus any explicitly required PR/merge and human acceptance. A passing build does not authorize merge or deployment. Missing or failing checks cannot be reported as passed.
+Start the approved delivery before marking Done. For an issue whose agreed completion includes Gitea delivery, require successful push and the required checks for that SHA, plus any explicitly required PR/merge and human acceptance; for code, also green CI on the merge commit. A passing build does not authorize merge or deployment. Missing or failing checks cannot be reported as passed.
 
 Only the human can make an exception to that rule: they may explicitly accept local-only completion or choose closure while remote checks (including merge-commit CI) are pending. Without that explicit choice, a merged code issue stays In Review until merge-commit CI passes. When the human does choose it, record the exception and the pending evidence without claiming verified remote delivery. Later failure for the accepted candidate must be reported and reopened under authorized failure handling rather than left as a misleading verified Done. Ask for the transition if not authorized.
 

@@ -19,7 +19,7 @@ Start only on the human's implementation request for this issue, after the human
 A matching pre-edit baseline is required, not an optional handoff reminder. These skill instructions are not a filesystem edit hook; do not claim mechanically enforced protection exists.
 
 ## Implement and verify
-Move the selected issue to Building/In Progress when implementation starts with `multica issue status <issue> <key> --no-start` (no agent dispatch) and read it back. The human's implementation request authorizes the routine transitions in the PROJECT_GUIDE.md lifecycle.
+Move the selected issue to Building/In Progress when implementation starts with `multica issue status <issue> <key> --no-start --workspace-id 32f24547-641f-44e5-bea6-00215020cdf6` (no agent dispatch) and read it back. The human's implementation request authorizes the routine transitions in the PROJECT_GUIDE.md lifecycle.
 
 Use the handoff file map as starting context; read narrow dependencies when callers/imports/runtime contracts expose a gap. Do not remap unrelated directories or repeat accepted planning research. Keep a small clear diff; no speculative adjacent refactoring.
 
