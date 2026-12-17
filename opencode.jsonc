@@ -3,7 +3,7 @@
   "instructions": [
     "PROJECT_GUIDE.md",
     "JUMBO.md",
-    ".agents/skills/plan-opencode-handoff/SKILL.md",
+    ".agents/skills/plan-issue/SKILL.md",
     ".agents/skills/multica-harness-flow/SKILL.md"
   ]
 }

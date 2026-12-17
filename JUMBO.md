@@ -30,6 +30,6 @@ These are accepted design intentions, not implemented or verified capabilities. 
 
 ## Memory boundaries
 
-OpenCode may consult existing Jumbo memory narrowly if available, verifying historical information against current code and human decisions. Add durable knowledge only when requested or included in the agreed planning workflow. Never store secrets, customer data, raw conversations, full plans or temporary status here or in memory.
+Claude Code plans and implements Takebase (since 2026-12-03, TAKE-42); OpenCode is no longer the planner. Verify entries here against current code and human decisions. Add or edit durable knowledge in this file only when the human requests it or accepts a decision while planning (`.agents/skills/project-memory/SKILL.md`), naming the issue and date. Never store secrets, customer data, raw conversations, full plans or temporary status here or in memory.
 
-Claude Code treats this file as static guidance and never invokes Jumbo commands. Do not use Jumbo session, goal, work, worker, lifecycle or delegation commands. If Jumbo is absent, continue from repository evidence and Multica; do not install, initialize or repair it without separate authorization.
+Claude Code never invokes Jumbo commands. Do not use Jumbo session, goal, work, worker, lifecycle or delegation commands. If Jumbo is absent, continue from repository evidence and Multica; do not install, initialize or repair it without separate authorization.
