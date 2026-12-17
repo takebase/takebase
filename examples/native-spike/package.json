@@ -5,6 +5,7 @@
 	"description": "Feasibility spike only (SEGU-229): not a supported runtime. D1 stays the source of truth.",
 	"type": "module",
 	"scripts": {
-		"start": "bun src/index.ts"
+		"start": "bun src/index.ts",
+		"typecheck": "node ../../node_modules/typescript/bin/tsc --noEmit -p ."
 	}
 }
