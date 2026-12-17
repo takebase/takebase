@@ -22,7 +22,7 @@ Statuses describe work, not authorization. Follow the PROJECT_GUIDE.md lifecycle
 - Planning: `in_progress` while Claude Code plans; Awaiting Approval: `in_review` with the recorded plan awaiting the human.
 - Building: `in_progress`; In Review: `in_review` for human acceptance or an open PR.
 - Blocked: `blocked` for a failed push/required CI or concrete prerequisite.
-- Done: acceptance criteria met and, for code, the PR to `master` merged after exact-SHA CI passed; record any explicitly accepted exception honestly.
+- Done: acceptance criteria met and, for code, the PR to `master` merged and CI passed on the merge commit (`follow-ci wait --pr <N> --until merged` exit 0); only the human can accept an exception, which is recorded honestly.
 
 Use the authenticated Multica CLI with resolved workspace/project/issue; JSON and bounded reads. Long descriptions/comments use temporary UTF-8 transport files, not planning artifacts. If stale repository runtime context blocks record operations, use a neutral directory with explicit existing profile/workspace; do not delete runtime metadata. Local source work stays in the selected repository. Do not edit unrelated issues or silently broaden permissions.
 
