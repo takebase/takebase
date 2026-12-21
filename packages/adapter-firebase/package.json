@@ -34,7 +34,7 @@
 	},
 	"devDependencies": {
 		"@takebase/core": "workspace:*",
-		"@takebase/firebase-rtdb": "github:takebase/firebase-rtdb#7fec2f76f89f3cab81b56038abc354e59796fe44",
+		"@takebase/firebase-rtdb": "github:takebase/firebase-rtdb#9c17a3e719abbfdb72d5f93870d9d98947ee905e",
 		"@takebase/sdk": "workspace:*",
 		"@types/node": "^26.6.5",
 		"esbuild": "0.28.2",
