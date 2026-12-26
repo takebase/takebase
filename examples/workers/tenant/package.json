@@ -19,13 +19,13 @@
 		"hono": "^4.13.13"
 	},
 	"devDependencies": {
-		"@cloudflare/vitest-plugin": "^1.4.6",
+		"@cloudflare/vitest-plugin": "^1.13.2",
 		"@takebase/contracts": "workspace:*",
 		"@takebase/firebase-rtdb": "github:takebase/firebase-rtdb#fe27d4d92bcc45e7f699ee8b8cfcd3e8314b07f9",
 		"@takebase/sdk": "workspace:*",
 		"@types/node": "^26.6.5",
 		"drizzle-kit": "0.31.11",
 		"vitest": "^5.0.5",
-		"wrangler": "^4.151.3"
+		"wrangler": "^4.177.0"
 	}
 }

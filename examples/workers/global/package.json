@@ -20,10 +20,10 @@
 		"hono": "^4.13.13"
 	},
 	"devDependencies": {
-		"@cloudflare/vitest-plugin": "^1.4.6",
+		"@cloudflare/vitest-plugin": "^1.13.2",
 		"@types/node": "^26.6.5",
 		"drizzle-kit": "0.31.11",
 		"vitest": "^5.0.5",
-		"wrangler": "^4.151.3"
+		"wrangler": "^4.177.0"
 	}
 }
