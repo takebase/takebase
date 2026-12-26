@@ -12,7 +12,7 @@ export type RealtimeDatabaseClient = {
 	get: <T = unknown>(path: string) => Promise<T>;
 	getWithETag: <T = unknown>(path: string) => Promise<{ value: T; etag: string }>;
 	set: (path: string, value: unknown) => Promise<void>;
-	setIfUnchanged: (path: string, value: unknown, etag: string) => Promise<void>;
+	setIfMatch: (path: string, value: unknown, etag: string) => Promise<void>;
 	update: (path: string, fields: Record<string, unknown>) => Promise<void>;
 	delete: (path: string) => Promise<void>;
 };
@@ -31,7 +31,7 @@ const userKey = (uid: string) => {
 };
 
 const isDenied = (error: unknown) => error instanceof FirebaseRtdbError && error.code === "denied";
-const isConflict = (error: unknown) => error instanceof FirebaseRtdbError && error.code === "conflict";
+const isStale = (error: unknown) => error instanceof FirebaseRtdbError && error.code === "precondition_failed";
 
 export const createFirebaseRealtime = ({
 	client,
@@ -48,10 +48,10 @@ export const createFirebaseRealtime = ({
 			const current = typeof value?.revision === "number" ? value.revision : 0;
 			if (current >= revision) return;
 			try {
-				await client.setIfUnchanged(path, { revision }, etag);
+				await client.setIfMatch(path, { revision }, etag);
 				return;
 			} catch (error) {
-				if (!isConflict(error)) throw error;
+				if (!isStale(error)) throw error;
 			}
 		}
 		throw new Error("Realtime revision kept changing; retry later");

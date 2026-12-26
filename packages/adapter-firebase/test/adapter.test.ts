@@ -17,7 +17,7 @@ const scripted = (...answers: Response[]) => {
 		return answers.shift() ?? new Response(null, { status: 500 });
 	};
 	const adapter = createFirebaseRealtime({
-		client: createClient({ databaseURL: EMULATOR_URL, fetch }),
+		client: createClient({ databaseURL: EMULATOR_URL, emulatorNamespace: "demo-takebase-test", fetch }),
 		connection: { provider: "firebase" },
 	});
 	return { adapter, calls };

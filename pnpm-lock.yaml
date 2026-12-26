@@ -289,8 +289,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/contracts
       '@takebase/firebase-rtdb':
-        specifier: github:takebase/firebase-rtdb#9c17a3e719abbfdb72d5f93870d9d98947ee905e
-        version: https://codeload.github.com/takebase/firebase-rtdb/tar.gz/9c17a3e719abbfdb72d5f93870d9d98947ee905e
+        specifier: github:takebase/firebase-rtdb#fe27d4d92bcc45e7f699ee8b8cfcd3e8314b07f9
+        version: https://codeload.github.com/takebase/firebase-rtdb/tar.gz/fe27d4d92bcc45e7f699ee8b8cfcd3e8314b07f9
       '@takebase/sdk':
         specifier: workspace:*
         version: link:../../../packages/sdk
@@ -313,8 +313,8 @@ importers:
         specifier: workspace:*
         version: link:../core
       '@takebase/firebase-rtdb':
-        specifier: github:takebase/firebase-rtdb#9c17a3e719abbfdb72d5f93870d9d98947ee905e
-        version: https://codeload.github.com/takebase/firebase-rtdb/tar.gz/9c17a3e719abbfdb72d5f93870d9d98947ee905e
+        specifier: github:takebase/firebase-rtdb#fe27d4d92bcc45e7f699ee8b8cfcd3e8314b07f9
+        version: https://codeload.github.com/takebase/firebase-rtdb/tar.gz/fe27d4d92bcc45e7f699ee8b8cfcd3e8314b07f9
       '@takebase/sdk':
         specifier: workspace:*
         version: link:../sdk
@@ -1603,9 +1603,9 @@ packages:
       svelte: ^5.46.4
       vite: ^8.0.0-beta.7 || ^8.0.0
 
-  '@takebase/firebase-rtdb@https://codeload.github.com/takebase/firebase-rtdb/tar.gz/9c17a3e719abbfdb72d5f93870d9d98947ee905e':
-    resolution: {gitHosted: true, integrity: sha512-N7a3v9np6SavxTfxeZF7ylL1/M+s+v2hCh1ytYT8tiUlvTQkKt203hpVHmjVbJsH7mv7JyhLpKgqY+xUvaPXxQ==, tarball: https://codeload.github.com/takebase/firebase-rtdb/tar.gz/9c17a3e719abbfdb72d5f93870d9d98947ee905e}
-    version: 0.0.0
+  '@takebase/firebase-rtdb@https://codeload.github.com/takebase/firebase-rtdb/tar.gz/fe27d4d92bcc45e7f699ee8b8cfcd3e8314b07f9':
+    resolution: {gitHosted: true, integrity: sha512-k7Ty5BLIFMUdHIvON9D97T3rvwpKUJ+XpU9CSPYAvKQXY2eXoCzh2Pf0SoM499Nb/eNerq9hYs8TT2LjK/iK/A==, tarball: https://codeload.github.com/takebase/firebase-rtdb/tar.gz/fe27d4d92bcc45e7f699ee8b8cfcd3e8314b07f9}
+    version: 0.2.0
 
   '@types/chai@5.2.3':
     resolution: {integrity: sha512-Mw558oeA9fFbv65/y4mHtXDs9bPnFMZAL/jxdPFUpOHHIXX91mcgEHbS5Lahr+pwZFR8A7GQleRWeI6cGFC2UA==}
@@ -3262,7 +3262,7 @@ snapshots:
       vite: 8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.15)
       vitefu: 1.1.3(vite@8.3.5(@types/node@26.6.5)(esbuild@0.28.2)(tsx@4.23.15))
 
-  '@takebase/firebase-rtdb@https://codeload.github.com/takebase/firebase-rtdb/tar.gz/9c17a3e719abbfdb72d5f93870d9d98947ee905e': {}
+  '@takebase/firebase-rtdb@https://codeload.github.com/takebase/firebase-rtdb/tar.gz/fe27d4d92bcc45e7f699ee8b8cfcd3e8314b07f9': {}
 
   '@types/chai@5.2.3':
     dependencies:

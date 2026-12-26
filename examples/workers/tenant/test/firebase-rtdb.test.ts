@@ -12,13 +12,14 @@ describe("@takebase/firebase-rtdb in the Workers runtime", () => {
 		];
 		const client = createClient({
 			databaseURL: EMULATOR_URL,
+			emulatorNamespace: "demo-takebase-test",
 			fetch: async () => answers.shift() ?? new Response(null, { status: 500 }),
 		});
 		const { value, etag } = await client.getWithETag("collections/policies");
 		expect([value, etag]).toEqual([{ revision: 1 }, "etag-1"]);
-		await client.setIfUnchanged("collections/policies", { revision: 2 }, etag);
-		const conflict = await client.setIfUnchanged("collections/policies", { revision: 2 }, etag).catch((e) => e);
-		expect(conflict).toBeInstanceOf(FirebaseRtdbError);
-		expect(conflict.code).toBe("conflict");
+		await client.setIfMatch("collections/policies", { revision: 2 }, etag);
+		const stale = await client.setIfMatch("collections/policies", { revision: 2 }, etag).catch((e) => e);
+		expect(stale).toBeInstanceOf(FirebaseRtdbError);
+		expect(stale.code).toBe("precondition_failed");
 	});
 });
