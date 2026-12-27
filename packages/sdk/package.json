@@ -11,7 +11,7 @@
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit",
-		"test": "vitest run",
+		"test": "vitest run --fsModuleCachePath node_modules/.vitest-cache",
 		"prepack": "rm -rf dist && tsc -p tsconfig.build.json"
 	},
 	"dependencies": {
