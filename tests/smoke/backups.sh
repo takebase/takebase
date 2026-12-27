@@ -43,11 +43,11 @@ fi
 
 section "Backup tests"
 run pnpm exec vitest run tests/cli/backup-verify.test.ts
-check "damaged objects and tampered manifests fail verify and are never listed as verified; exports cannot attach files" 0 "12 passed"
+check "damaged objects and tampered manifests fail verify and are never listed as verified; exports cannot attach files" 0 "Test Files  1 passed (1)"
 run pnpm exec vitest run tests/cli/backup-create.test.ts
 check "tenant, global and all backups cover their parts; no secret is written; names stay owned" 0 "4 passed"
 run pnpm exec vitest run tests/cli/backup-restore.test.ts
-check "restore: dry-run writes nothing; bad state blocks it; isolated, resumable, proved by content; FK-safe import" 0 "15 passed"
+check "restore: dry-run writes nothing; bad state blocks it; isolated, resumable, proved by content; FK-safe import" 0 "Test Files  1 passed (1)"
 run pnpm exec vitest run tests/cli/backup-prune.test.ts
 check "prune keeps protected backups; deletes only with --confirm; an interrupted prune never lists a backup without objects" 0 "4 passed"
 

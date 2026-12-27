@@ -13,7 +13,7 @@
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit",
-		"test": "vitest run",
+		"test": "vitest run --fsModuleCachePath node_modules/.vitest-cache",
 		"prepack": "rm -rf dist && tsc -p tsconfig.build.json && esbuild dist/index.js dist/rules.js dist/client.js --bundle --splitting --format=esm --platform=neutral --outdir=dist --allow-overwrite --external:firebase/* --log-level=warning && rm dist/adapter.js dist/settings.js"
 	},
 	"peerDependencies": {
