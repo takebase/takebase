@@ -43,3 +43,7 @@ node_modules/
 /ops/.escrow/
 # Restore progress (`takebase backup restore`): names, steps, counts and digests only
 /ops/.restores/
+
+# The example project (pnpm example:reset / example:init): generated, never committed
+/projects/example/
+/projects/.packs/
