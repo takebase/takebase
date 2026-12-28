@@ -76,6 +76,11 @@ stop_example() {
   started=0
   (cd "$example" && pnpm dev:stop) >"$log/dev-stop.log" 2>&1 && ports_free
 }
+first_tenant_backups() { # the first tenant /_admin lists answers with its backups (none yet in a new project)
+  local id
+  id="$(curl -fsS "$BASE_URL/_admin/api/tenants" | sed -nE 's/^\{"tenants":\[\{"id":"([^"]+)".*/\1/p')"
+  [ -n "$id" ] && has '"backups":[' curl -fsS "$BASE_URL/_admin/api/tenants/$id/backups"
+}
 trap '[ "$started" = 1 ] && stop_example' EXIT
 
 # Wave 8.1: a clean project, generated from this checkout, starts and stops.
@@ -87,6 +92,8 @@ step "pnpm dev in the example starts and pnpm health passes" start_example
 # (The pages themselves reach generated projects in Wave 8.6; pnpm smoke:admin opens them on this repository's stack.)
 step "/_admin/me answers the local operator" has '"email":"operator@example.test"' curl -fsS "$BASE_URL/_admin/me"
 step "/_admin/api/tenants lists the example's tenants" has '"tenants":[{' curl -fsS "$BASE_URL/_admin/api/tenants"
+# Wave 8.4: the operator API lists a tenant's backups (the Backups page's first call).
+step "/_admin/api/tenants/<first tenant>/backups answers" first_tenant_backups
 step "pnpm dev:stop in the example frees the ports" stop_example
 
 echo "demo ${me%.sh}: $pass passed, $fail failed (logs: $log)"

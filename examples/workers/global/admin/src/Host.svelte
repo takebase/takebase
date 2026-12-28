@@ -1,6 +1,7 @@
 <script lang="ts">
 import Access from "./Access.svelte";
 import { adminApi, type Operator, type TenantRow } from "./api.ts";
+import Backups from "./Backups.svelte";
 
 // The standalone host page (segudesk-admin contract): it plays the role a
 // shell would. It reads the operator from /_admin/me, lets them pick a tenant,
@@ -17,6 +18,8 @@ type Confirm = { title: string; message?: string; confirmLabel?: string; respond
 let operator = $state<Operator | null>(null);
 let tenants = $state<TenantRow[]>([]);
 let tenantId = $state("");
+// The page shown for the chosen tenant.
+let page = $state<"access" | "backups">("access");
 let failure = $state<string | null>(null);
 let toasts = $state<Toast[]>([]);
 let confirming = $state<Confirm | null>(null);
@@ -87,9 +90,21 @@ const answer = (confirmed: boolean) => {
 				{#each tenants as row (row.id)}<option value={row.id}>{row.name} ({row.id})</option>{/each}
 			</select>
 		</label>
+		<nav aria-label="Pages">
+			<button type="button" aria-pressed={page === "access"} onclick={() => (page = "access")} data-testid="page-access">
+				Access
+			</button>
+			<button type="button" aria-pressed={page === "backups"} onclick={() => (page = "backups")} data-testid="page-backups">
+				Backups
+			</button>
+		</nav>
 		{#if tenant}
-			{#key tenant.id}
-				<Access {api} tenant={tenant} role={operator.role} email={operator.email} />
+			{#key `${tenant.id}:${page}`}
+				{#if page === "backups"}
+					<Backups {api} tenant={tenant} role={operator.role} email={operator.email} />
+				{:else}
+					<Access {api} tenant={tenant} role={operator.role} email={operator.email} />
+				{/if}
 			{/key}
 		{:else}
 			<p>No tenants yet.</p>
@@ -127,6 +142,14 @@ const answer = (confirmed: boolean) => {
 		display: flex;
 		justify-content: space-between;
 		align-items: baseline;
+	}
+	nav {
+		display: flex;
+		gap: 0.5rem;
+		margin-block: 0.75rem;
+	}
+	nav [aria-pressed="true"] {
+		font-weight: bold;
 	}
 	.role {
 		padding: 0.1rem 0.4rem;
