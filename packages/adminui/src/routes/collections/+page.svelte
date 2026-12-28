@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { CollectionRecord } from "@takebase/sdk";
 import { onDestroy } from "svelte";
+import RuleMatrix from "#lib/components/RuleMatrix.svelte";
 import {
 	closeCollection,
 	collections,
@@ -69,6 +70,10 @@ const sortOptions = $derived((collections.open?.sorts ?? []).flatMap((sort) => [
 		{/if}
 
 		{#if collections.loaded}
+			<h3>Collection rules</h3>
+			<p>What each role may do follows from these rules, declared in the tenant Worker's code.</p>
+			<RuleMatrix list={collections.list} />
+
 			<nav aria-label="Collections">
 				{#each collections.list as collection (collection.name)}
 					<button

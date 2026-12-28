@@ -2,7 +2,9 @@
 # Local acceptance smoke of the SEGU-222 admin (Wave 5-4): static checks
 # (including the admin's svelte-check and its static build to public/), the
 # S-5-4-01 and S-6-5-01 journeys in a browser (pnpm e2e:admin and
-# e2e:admin:recovery), and the stack's health with the admin served on :5174. The security details live in the automated tests.
+# e2e:admin:recovery), the global Worker's /_admin journey (pnpm e2e:admin:global,
+# Wave 8.3), and the stack's health with the admin served on :5174 and the
+# global /_admin page on :8787. The security details live in the automated tests.
 #
 #   pnpm smoke:admin            static checks, the journey, then the local stack
 #   pnpm smoke:admin --quick    skip lint, typecheck and pnpm test
@@ -51,6 +53,10 @@ check "pnpm e2e:admin" 0 "2 passed"
 section "S-6-5-01 journey (Playwright starts its own stack)"
 run pnpm e2e:admin:recovery
 check "pnpm e2e:admin:recovery" 0 "2 passed"
+
+section "The global Worker's /_admin journey (Playwright starts its own stack)"
+run pnpm e2e:admin:global
+check "pnpm e2e:admin:global" 0 "1 passed"
 # Frees anything Playwright's stack left on the ports before the next start.
 (cd "$ROOT" && pnpm dev:stack:stop >/dev/null 2>&1)
 
@@ -63,5 +69,8 @@ check "takebase health" 0 "All Workers are live and ready." "admin: HTTP 200"
 section "The global Worker's /_admin door (dev mode, local operator)"
 run curl -fsS http://localhost:8787/_admin/me
 check "/_admin/me returns the local operator" 0 '"email":"operator@example.test"' '"role":"admin"'
+run curl -fsSi http://localhost:8787/_admin/
+check "/_admin/ serves the admin page under its CSP" 0 "content-security-policy: default-src 'self'" '<div id="admin">'
+echo "  Open http://localhost:8787/_admin/ to see the operator's Access page."
 
 finish

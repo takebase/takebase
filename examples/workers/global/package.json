@@ -9,9 +9,10 @@
 		"db:generate": "drizzle-kit generate",
 		"cf-typegen": "wrangler types --env-interface CloudflareBindings",
 		"build": "wrangler deploy --dry-run --outdir dist",
-		"typecheck": "tsc --noEmit",
-		"test": "vitest run --fsModuleCachePath node_modules/.vitest-cache",
-		"test:emulator": "firebase emulators:exec --only auth --project demo-takebase 'vitest run test/tenant-discovery.test.ts'"
+		"typecheck": "tsc --noEmit && svelte-check --tsconfig admin/tsconfig.json",
+		"test": "pnpm run build:admin && vitest run --fsModuleCachePath node_modules/.vitest-cache",
+		"test:emulator": "firebase emulators:exec --only auth --project demo-takebase 'vitest run test/tenant-discovery.test.ts'",
+		"build:admin": "vite build --config admin/vite.config.ts"
 	},
 	"dependencies": {
 		"@takebase/contracts": "workspace:*",
@@ -21,8 +22,12 @@
 	},
 	"devDependencies": {
 		"@cloudflare/vitest-plugin": "^1.13.2",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
 		"@types/node": "^26.6.5",
 		"drizzle-kit": "0.31.11",
+		"svelte": "^5.57.2",
+		"svelte-check": "^4.7.7",
+		"vite": "^8.3.5",
 		"vitest": "^5.0.5",
 		"wrangler": "^4.177.0"
 	}

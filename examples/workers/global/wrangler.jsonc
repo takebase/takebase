@@ -14,9 +14,11 @@
 	// ADMIN_STANDALONE: the /_admin door (segudesk-admin contract), "off" in every
 	// environment because vars are not inherited. Never "dev" here: `takebase dev`
 	// sets it, with ADMIN_DEV_EMAIL/ADMIN_DEV_ROLE, for local runs only.
+	// ADMIN_AREA names the admin area (`takebase-<env>`).
 	"vars": {
 		"FIREBASE_PROJECT_ID": "demo-takebase",
 		"ADMIN_STANDALONE": "off",
+		"ADMIN_AREA": "takebase-local",
 		"ADMIN_DEV_EMAIL": "",
 		"ADMIN_DEV_ROLE": ""
 	},
@@ -34,6 +36,16 @@
 	// Worker's state in .wrangler/state.
 	"r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "takebase-local-backups" }],
 	"ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "728228", "simple": { "limit": 60, "period": 60 } }],
+	// The /_admin pages (admin/), built into public/_admin before every `wrangler dev`
+	// and `wrangler deploy`. The Worker runs first on /_admin, so no admin file is
+	// served before the door, and on its own API and health routes; public/ holds
+	// nothing else.
+	"build": { "command": "pnpm run build:admin", "watch_dir": "admin/src" },
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"run_worker_first": ["/_admin", "/_admin/*", "/api/*", "/health", "/health/*"]
+	},
 	// Approved staging (SEGU-218): the real Firebase project and a remote D1 in the
 	// shared account. Deploy and migrate with the staging:* root scripts.
 	"env": {
@@ -42,6 +54,7 @@
 			"vars": {
 				"FIREBASE_PROJECT_ID": "takebase-eb6e3",
 				"ADMIN_STANDALONE": "off",
+				"ADMIN_AREA": "takebase-staging",
 				"CORS_ORIGINS": "https://takebase-staging-app.info8841.workers.dev,https://takebase-staging-admin.pages.dev"
 			},
 			"d1_databases": [
@@ -62,6 +75,7 @@
 			"vars": {
 				"FIREBASE_PROJECT_ID": "takebase-eb6e3",
 				"ADMIN_STANDALONE": "off",
+				"ADMIN_AREA": "takebase-prod",
 				"CORS_ORIGINS": "https://takebase-prod-app.info8841.workers.dev,https://takebase-prod-admin.pages.dev"
 			},
 			"r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "takebase-prod-backups" }],

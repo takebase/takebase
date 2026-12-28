@@ -67,7 +67,6 @@ const login = (event: SubmitEvent) => {
 
 		<nav aria-label="Screens">
 			<a href={resolve("/")}>Overview</a>
-			<a href={resolve("/access")}>Members, roles and invitations</a>
 			<a href={resolve("/collections")}>Collections</a>
 			<a href={resolve("/diagnostics")}>Diagnostics</a>
 			<a href={resolve("/secrets")}>Secrets</a>

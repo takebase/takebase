@@ -63,17 +63,16 @@ test("an admin administers tenant A, follows realtime, is refused where the rule
 		await expect(page.getByTestId("not-admin")).toHaveCount(0);
 	});
 
-	await test.step("members, roles and the rule matrix", async () => {
-		await screen(page, "Members, roles and invitations");
-		await expect(page.getByTestId("members").locator(`tr[data-uid="${carol.uid}"]`)).toContainText("admin");
-		await expect(page.getByTestId("roles").locator('tr[data-role="admin"]')).toBeVisible();
+	// Members, roles and invitations moved to the global Worker's /_admin
+	// (Wave 8.3, tests/e2e/global-admin.spec.ts); the rule matrix stays here.
+	await test.step("the rule matrix", async () => {
+		await screen(page, "Collections");
 		const policies = page.getByTestId("rule-matrix").locator('tr[data-collection="policies"]');
 		await expect(policies.locator('td[data-operation="delete"]')).toHaveText("deny");
 		await expect(policies.locator('td[data-operation="update"]')).toHaveText("tenantMember");
 	});
 
 	await test.step("update a policy", async () => {
-		await screen(page, "Collections");
 		await page.getByTestId("collections").getByRole("button", { name: "policies" }).click();
 		await expect(page.getByTestId("realtime")).toHaveAttribute("data-live", "true");
 		await row.getByRole("button", { name: "Edit" }).click();
@@ -139,10 +138,6 @@ test("a member who is no admin gets the Workers' refusal on every admin screen",
 	await signInAs(page, users.bob.email);
 	await selectTenant(page, "Tenant A");
 	await expect(page.getByTestId("not-admin")).toBeVisible();
-
-	await screen(page, "Members, roles and invitations");
-	await expect(page.getByTestId("access-error")).toHaveText(refused);
-	await expect(page.getByTestId("members")).toHaveCount(0);
 
 	await screen(page, "Collections");
 	await expect(page.getByTestId("collections-error")).toHaveText(refused);
