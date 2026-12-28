@@ -40,7 +40,6 @@ const screen = (page: Page, name: string) =>
 
 test("the staging admin administers tenant A, follows realtime and signs out", async ({ page }) => {
 	const alice = await signIn(users.alice.email, password("alice"));
-	const probe = await signIn(users.probe.email, password("probe"));
 	const number = `ADM-${Date.now().toString(36).toUpperCase()}`;
 	const { id } = await api(alice.token, "POST", records, { number, holder: "Staging Admin", status: "pending" });
 	const row = page.getByTestId("records").locator(`tr[data-id="${id}"]`);
@@ -52,15 +51,15 @@ test("the staging admin administers tenant A, follows realtime and signs out", a
 		await expect(page.getByTestId("not-admin")).toHaveCount(0);
 	});
 
-	await test.step("members, roles and the rule matrix", async () => {
-		await screen(page, "Members, roles and invitations");
-		await expect(page.getByTestId("members").locator(`tr[data-uid="${probe.uid}"]`)).toContainText("admin");
+	// Members, roles and invitations moved to the global Worker's /_admin
+	// (Wave 8.3), which is off on staging until its access mode (Wave 11.4).
+	await test.step("the rule matrix", async () => {
+		await screen(page, "Collections");
 		const policies = page.getByTestId("rule-matrix").locator('tr[data-collection="policies"]');
 		await expect(policies.locator('td[data-operation="delete"]')).toHaveText("deny");
 	});
 
 	await test.step("update a policy, then another user's change arrives through realtime", async () => {
-		await screen(page, "Collections");
 		await page.getByTestId("collections").getByRole("button", { name: "policies" }).click();
 		await expect(page.getByTestId("realtime")).toHaveAttribute("data-live", "true");
 		await row.getByRole("button", { name: "Edit" }).click();
@@ -114,10 +113,6 @@ test("an agent who is no admin gets the staging Workers' refusal on every admin 
 	await signInAs(page, "alice");
 	await selectTenantA(page);
 	await expect(page.getByTestId("not-admin")).toBeVisible();
-
-	await screen(page, "Members, roles and invitations");
-	await expect(page.getByTestId("access-error")).toHaveText(refused);
-	await expect(page.getByTestId("members")).toHaveCount(0);
 
 	await screen(page, "Collections");
 	await expect(page.getByTestId("collections-error")).toHaveText(refused);

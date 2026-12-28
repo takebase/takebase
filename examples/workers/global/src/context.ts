@@ -22,7 +22,14 @@ export type AppContext = {
 	requestId: string;
 	log: Logger;
 	now: Date;
+	// The built /_admin pages (ASSETS binding, admin/core.ts), null when this
+	// Worker has none, and the admin area's name (`takebase-<env>`).
+	adminAssets: Fetcher | null;
+	adminArea: string;
 };
+
+// Optional here: a Worker without the admin pages has neither.
+type AdminBindings = { ASSETS?: Fetcher; ADMIN_AREA?: string };
 
 // firebaseSettings throws on an unsafe emulator configuration, so a
 // misconfigured Worker fails every request instead of trusting unsigned tokens.
@@ -37,5 +44,7 @@ export const createContext = (env: CloudflareBindings, request?: Request): AppCo
 		requestId,
 		log: createLogger({ service: "global", requestId }),
 		now: new Date(),
+		adminAssets: (env as AdminBindings).ASSETS ?? null,
+		adminArea: (env as AdminBindings).ADMIN_AREA || "takebase",
 	};
 };

@@ -83,6 +83,10 @@ step "nothing else holds the local ports (8787, 8788, 5173)" ports_free
 step "pnpm example:reset leaves an empty projects/example" reset_example
 step "pnpm example:init generates and installs a Takebase project" init_example
 step "pnpm dev in the example starts and pnpm health passes" start_example
+# Waves 8.2 and 8.3: the global Worker's own /_admin answers the local operator and lists every tenant.
+# (The pages themselves reach generated projects in Wave 8.6; pnpm smoke:admin opens them on this repository's stack.)
+step "/_admin/me answers the local operator" has '"email":"operator@example.test"' curl -fsS "$BASE_URL/_admin/me"
+step "/_admin/api/tenants lists the example's tenants" has '"tenants":[{' curl -fsS "$BASE_URL/_admin/api/tenants"
 step "pnpm dev:stop in the example frees the ports" stop_example
 
 echo "demo ${me%.sh}: $pass passed, $fail failed (logs: $log)"

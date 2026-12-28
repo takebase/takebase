@@ -6,7 +6,7 @@ export type RequestLocals = {
 	// Who a tenant-administration change is audited as, set by its guard:
 	// `<provider>:<subject>` for a tenant admin, `operator:<email>` for an operator.
 	actor: string;
-	// The operator let in by the /_admin door (routes/operator.ts).
+	// The operator let in by the /_admin door, for the admin API (admin/core.ts).
 	operator: AdminActor;
 };
 
