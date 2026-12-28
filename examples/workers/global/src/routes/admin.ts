@@ -10,44 +10,35 @@ import { type Context, Hono } from "hono";
 import { requestLocals, useContext } from "../request-store.ts";
 import { fail, handled, jsonBody, unauthenticated, verifiedCaller } from "./caller.ts";
 
-// /api/admin/tenants/:tenantId/…: tenant administration for holders of that
-// tenant's built-in `admin` role, and only for that tenant. There is no
-// superuser here: the platform operator works through the CLI instead.
-// Every change is audited with the caller as actor; the D1 triggers refuse
+// …/tenants/:tenantId/…: one tenant's administration. The handlers below sit
+// behind two guards and are never mounted without one:
+// - /api/admin/tenants: holders of that tenant's built-in `admin` role, signed
+//   in with Firebase, and only for that tenant (the guard in this file);
+// - /_admin/api/tenants: the deployment's operators, through the Worker's own
+//   /_admin door (routes/operator.ts).
+// Every change is audited with the guard's actor; the D1 triggers refuse
 // undeclared roles and the removal of a tenant's last admin.
 
 const service = () => {
 	const { db, now } = useContext();
 	return createAdministrationService(db, now);
 };
-// Set by the guard below before any handler runs.
+// Set by the guard before any handler runs.
 const actor = () => {
-	const caller = requestLocals.get("caller");
-	if (!caller) throw new Error("admin route reached without its guard");
-	return actorOf(caller);
+	const value = requestLocals.get("actor");
+	if (!value) throw new Error("admin route reached without its guard");
+	return value;
 };
 const tenantOf = (c: Context) => c.req.param("tenantId") ?? "";
 
-export const adminRoutes = new Hono<{ Bindings: CloudflareBindings }>();
+export const tenantAdministration = new Hono<{ Bindings: CloudflareBindings }>();
 
-// The guard: a valid accepted token, holding `admin` in this active tenant.
-// An unknown tenant looks the same as one the caller does not administer.
-adminRoutes.use("/:tenantId/*", async (c, next) => {
-	const caller = await verifiedCaller(c);
-	if (caller === null) return unauthenticated(c);
-	if (!(await service().isAdmin(caller, c.req.param("tenantId")))) {
-		return fail(c, "forbidden", "Only an admin of this tenant may do this");
-	}
-	requestLocals.set("caller", caller);
-	await next();
-});
-
-adminRoutes.get(
+tenantAdministration.get(
 	"/:tenantId/members",
 	handled(async (c) => c.json({ members: await service().listMembers(tenantOf(c)) })),
 );
 
-adminRoutes.post(
+tenantAdministration.post(
 	"/:tenantId/members",
 	handled(async (c) => {
 		const { uid, role } = await jsonBody(c);
@@ -56,7 +47,7 @@ adminRoutes.post(
 	}),
 );
 
-adminRoutes.delete(
+tenantAdministration.delete(
 	"/:tenantId/members/:uid",
 	handled(async (c) => {
 		const tenantId = tenantOf(c);
@@ -67,12 +58,12 @@ adminRoutes.delete(
 	}),
 );
 
-adminRoutes.get(
+tenantAdministration.get(
 	"/:tenantId/roles",
 	handled(async (c) => c.json({ roles: await service().listRoles(tenantOf(c)) })),
 );
 
-adminRoutes.post(
+tenantAdministration.post(
 	"/:tenantId/roles",
 	handled(async (c) => {
 		const { name } = await jsonBody(c);
@@ -81,7 +72,7 @@ adminRoutes.post(
 	}),
 );
 
-adminRoutes.delete(
+tenantAdministration.delete(
 	"/:tenantId/roles/:name",
 	handled(async (c) => {
 		await service().deleteRole(actor(), tenantOf(c), c.req.param("name"));
@@ -89,12 +80,12 @@ adminRoutes.delete(
 	}),
 );
 
-adminRoutes.get(
+tenantAdministration.get(
 	"/:tenantId/invites",
 	handled(async (c) => c.json({ invites: await service().listInvites(tenantOf(c)) })),
 );
 
-adminRoutes.post(
+tenantAdministration.post(
 	"/:tenantId/invites",
 	handled(async (c) => {
 		const { role, expiresInHours } = await jsonBody(c);
@@ -102,7 +93,7 @@ adminRoutes.post(
 	}),
 );
 
-adminRoutes.delete(
+tenantAdministration.delete(
 	"/:tenantId/invites/:id",
 	handled(async (c) => {
 		await service().revokeInvite(actor(), tenantOf(c), c.req.param("id") ?? "");
@@ -121,7 +112,7 @@ const backupBucket = (c: Context) => {
 	return backups ?? fail(c, "unavailable", "No backup bucket is bound to this Worker");
 };
 
-adminRoutes.get(
+tenantAdministration.get(
 	"/:tenantId/backups",
 	handled(async (c) => {
 		const bucket = backupBucket(c);
@@ -131,7 +122,7 @@ adminRoutes.get(
 	}),
 );
 
-adminRoutes.post(
+tenantAdministration.post(
 	"/:tenantId/backups/:backupId/verify",
 	handled(async (c) => {
 		const bucket = backupBucket(c);
@@ -149,7 +140,7 @@ adminRoutes.post(
 );
 
 // A review only: it creates nothing, and no route restores or prunes.
-adminRoutes.get(
+tenantAdministration.get(
 	"/:tenantId/backups/:backupId/restore-plan",
 	handled(async (c) => {
 		const bucket = backupBucket(c);
@@ -159,3 +150,17 @@ adminRoutes.get(
 		return c.json(plan);
 	}),
 );
+
+// The Firebase guard: a valid accepted token, holding `admin` in this active
+// tenant. An unknown tenant looks the same as one the caller does not administer.
+export const adminRoutes = new Hono<{ Bindings: CloudflareBindings }>()
+	.use("/:tenantId/*", async (c, next) => {
+		const caller = await verifiedCaller(c);
+		if (caller === null) return unauthenticated(c);
+		if (!(await service().isAdmin(caller, c.req.param("tenantId")))) {
+			return fail(c, "forbidden", "Only an admin of this tenant may do this");
+		}
+		requestLocals.set("actor", actorOf(caller));
+		await next();
+	})
+	.route("/", tenantAdministration);
