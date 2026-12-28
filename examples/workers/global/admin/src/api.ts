@@ -1,4 +1,12 @@
-import type { AdminInvite, AdminMember, AdminRole, CreatedInvite } from "@takebase/contracts";
+import type {
+	AdminInvite,
+	AdminMember,
+	AdminRole,
+	CreatedInvite,
+	TenantBackup,
+	TenantBackupCheck,
+	TenantRestorePlan,
+} from "@takebase/contracts";
 
 // The admin pages' only way to the Worker: JSON calls relative to `apiBase`
 // ("/_admin/" standalone), so the same pages can later run under another host.
@@ -49,6 +57,14 @@ export const adminApi = (apiBase: string) => ({
 		call<CreatedInvite>(apiBase, tenantPath(tenantId, "invites"), { method: "POST", body: { role, expiresInHours } }),
 	revokeInvite: (tenantId: string, id: string) =>
 		call(apiBase, tenantPath(tenantId, `invites/${encodeURIComponent(id)}`), { method: "DELETE" }),
+	backups: async (tenantId: string) =>
+		(await call<{ backups: TenantBackup[] }>(apiBase, tenantPath(tenantId, "backups"))).backups,
+	verifyBackup: (tenantId: string, backupId: string) =>
+		call<TenantBackupCheck>(apiBase, tenantPath(tenantId, `backups/${encodeURIComponent(backupId)}/verify`), {
+			method: "POST",
+		}),
+	restorePlan: (tenantId: string, backupId: string) =>
+		call<TenantRestorePlan>(apiBase, tenantPath(tenantId, `backups/${encodeURIComponent(backupId)}/restore-plan`)),
 });
 
 export type AdminApi = ReturnType<typeof adminApi>;
