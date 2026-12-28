@@ -60,4 +60,8 @@ section "Health"
 run $CLI health
 check "takebase health" 0 "All Workers are live and ready." "admin: HTTP 200"
 
+section "The global Worker's /_admin door (dev mode, local operator)"
+run curl -fsS http://localhost:8787/_admin/me
+check "/_admin/me returns the local operator" 0 '"email":"operator@example.test"' '"role":"admin"'
+
 finish

@@ -11,7 +11,15 @@
 	// The Firebase project whose ID tokens this Worker accepts. A demo-* project
 	// only ever talks to the local Auth emulator; a real deployment sets its own.
 	// Emulator trust (TAKEBASE_AUTH_EMULATOR) is never configured here.
-	"vars": { "FIREBASE_PROJECT_ID": "demo-takebase" },
+	// ADMIN_STANDALONE: the /_admin door (segudesk-admin contract), "off" in every
+	// environment because vars are not inherited. Never "dev" here: `takebase dev`
+	// sets it, with ADMIN_DEV_EMAIL/ADMIN_DEV_ROLE, for local runs only.
+	"vars": {
+		"FIREBASE_PROJECT_ID": "demo-takebase",
+		"ADMIN_STANDALONE": "off",
+		"ADMIN_DEV_EMAIL": "",
+		"ADMIN_DEV_ROLE": ""
+	},
 	// Local-only identifiers: no remote D1 database is required for development or tests.
 	"d1_databases": [
 		{
@@ -33,6 +41,7 @@
 			"name": "takebase-staging-global",
 			"vars": {
 				"FIREBASE_PROJECT_ID": "takebase-eb6e3",
+				"ADMIN_STANDALONE": "off",
 				"CORS_ORIGINS": "https://takebase-staging-app.info8841.workers.dev,https://takebase-staging-admin.pages.dev"
 			},
 			"d1_databases": [
@@ -52,6 +61,7 @@
 			"name": "takebase-prod-global",
 			"vars": {
 				"FIREBASE_PROJECT_ID": "takebase-eb6e3",
+				"ADMIN_STANDALONE": "off",
 				"CORS_ORIGINS": "https://takebase-prod-app.info8841.workers.dev,https://takebase-prod-admin.pages.dev"
 			},
 			"r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "takebase-prod-backups" }],

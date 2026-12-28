@@ -10,7 +10,14 @@
 	"compatibility_flags": ["nodejs_als"],
 	// The Firebase project whose ID tokens this Worker accepts. A demo-* project only
 	// ever talks to the local Auth emulator. Emulator trust is never configured here.
-	"vars": { "FIREBASE_PROJECT_ID": "demo-{{name}}" },
+	// ADMIN_STANDALONE: the /_admin door, "off" here and in every environment you
+	// add (vars are not inherited). `takebase dev` opens it in dev mode, locally only.
+	"vars": {
+		"FIREBASE_PROJECT_ID": "demo-{{name}}",
+		"ADMIN_STANDALONE": "off",
+		"ADMIN_DEV_EMAIL": "",
+		"ADMIN_DEV_ROLE": ""
+	},
 	// Local-only identifiers: no remote D1 database is needed to develop.
 	"d1_databases": [
 		{

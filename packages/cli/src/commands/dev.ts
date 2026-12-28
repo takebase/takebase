@@ -223,6 +223,11 @@ const stack = async (
 			wranglerDev(environment.globalPort ?? 0, 9230, environment.globalEnv, {
 				TAKEBASE_AUTH_EMULATOR: "local-only",
 				CORS_ORIGINS: browserOrigins,
+				// The /_admin door in dev mode: localhost only, as this local operator.
+				// TAKEBASE_ADMIN_ROLE tries another role (viewer, support).
+				ADMIN_STANDALONE: "dev",
+				ADMIN_DEV_EMAIL: "operator@example.test",
+				ADMIN_DEV_ROLE: process.env.TAKEBASE_ADMIN_ROLE ?? "admin",
 			}),
 		);
 		await ready(`http://localhost:${environment.globalPort}/health`);
