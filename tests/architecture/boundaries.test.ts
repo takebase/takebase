@@ -82,7 +82,11 @@ describe("runtime boundaries", () => {
 				"CORS_ORIGINS",
 				"TAKEBASE_ENV",
 				"DATA_KEY_VERSION",
+				"ADMIN_STANDALONE",
+				"ADMIN_AREA",
 			]);
+			// The /_admin door is never open in committed config (TAKE-54).
+			expect(env.vars?.ADMIN_STANDALONE).toBe("off");
 		}
 		const databases = [...environments.map(([, env]) => env), globalProduction ?? {}].flatMap(
 			(env) => env.d1_databases ?? [],
@@ -126,7 +130,11 @@ describe("runtime boundaries", () => {
 				"FIREBASE_DATABASE_NAMESPACE",
 				"TAKEBASE_ENV",
 				"DATA_KEY_VERSION",
+				"ADMIN_STANDALONE",
+				"ADMIN_AREA",
 			]);
+			// The /_admin door is never open in committed config (TAKE-54).
+			expect(env.vars?.ADMIN_STANDALONE).toBe("off");
 			// Secrets (SEGU-223): a local KV namespace; the data key is a secret, never a var.
 			expect(env.kv_namespaces).toEqual([{ binding: "SECRETS", id: expect.stringMatching(/^local-.*-secrets$/) }]);
 		}
@@ -141,7 +149,11 @@ describe("runtime boundaries", () => {
 				"CORS_ORIGINS",
 				"TAKEBASE_ENV",
 				"DATA_KEY_VERSION",
+				"ADMIN_STANDALONE",
+				"ADMIN_AREA",
 			]);
+			// The /_admin door is never open in committed config (TAKE-54).
+			expect(env.vars?.ADMIN_STANDALONE).toBe("off");
 			// Each tenant's own takebase-staging-<tenant>-secrets namespace (SEGU-223).
 			expect(env.kv_namespaces).toEqual([{ binding: "SECRETS", id: expect.stringMatching(/^[0-9a-f]{32}$/) }]);
 			expect(env.vars?.FIREBASE_DATABASE_URL).toMatch(/^https:\/\/takebase-staging-[a-z0-9-]+\.firebaseio\.com$/);

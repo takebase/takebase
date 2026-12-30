@@ -14,13 +14,19 @@
 	// one namespace per tenant). The dispatcher user's FIREBASE_DISPATCHER_EMAIL and
 	// FIREBASE_DISPATCHER_PASSWORD are secrets only (.dev.vars locally); without them
 	// realtime is off and the Worker still serves its API.
+	// ADMIN_STANDALONE: the /_admin door (segudesk-admin contract), "off" in every
+	// environment (vars are not inherited); `takebase dev` sets it to "dev", with
+	// ADMIN_DEV_EMAIL/ADMIN_DEV_ROLE, for local runs only. ADMIN_AREA names the
+	// admin area (`takebase-<env>-<tenant>`).
 	"vars": {
 		"TENANT_ID": "local",
 		"FIREBASE_DATABASE_URL": "http://127.0.0.1:9000",
 		"FIREBASE_API_KEY": "demo-api-key",
 		"FIREBASE_DATABASE_NAMESPACE": "demo-takebase-local",
 		"TAKEBASE_ENV": "local",
-		"DATA_KEY_VERSION": "1"
+		"DATA_KEY_VERSION": "1",
+		"ADMIN_STANDALONE": "off",
+		"ADMIN_AREA": "takebase-local-local"
 	},
 	// Membership checks go to the global Worker's RPC entrypoint over a service
 	// binding, never a configurable URL. Bindings are not inherited by environments.
@@ -45,7 +51,9 @@
 				"FIREBASE_API_KEY": "demo-api-key",
 				"FIREBASE_DATABASE_NAMESPACE": "demo-takebase-tenant-a",
 				"TAKEBASE_ENV": "local",
-				"DATA_KEY_VERSION": "1"
+				"DATA_KEY_VERSION": "1",
+				"ADMIN_STANDALONE": "off",
+				"ADMIN_AREA": "takebase-local-tenant-a"
 			},
 			"services": [{ "binding": "GLOBAL", "service": "takebase-example-global", "entrypoint": "MembershipEntrypoint" }],
 			"d1_databases": [
@@ -66,7 +74,9 @@
 				"FIREBASE_API_KEY": "demo-api-key",
 				"FIREBASE_DATABASE_NAMESPACE": "demo-takebase-tenant-b",
 				"TAKEBASE_ENV": "local",
-				"DATA_KEY_VERSION": "1"
+				"DATA_KEY_VERSION": "1",
+				"ADMIN_STANDALONE": "off",
+				"ADMIN_AREA": "takebase-local-tenant-b"
 			},
 			"services": [{ "binding": "GLOBAL", "service": "takebase-example-global", "entrypoint": "MembershipEntrypoint" }],
 			"d1_databases": [
@@ -90,7 +100,9 @@
 				"FIREBASE_DATABASE_URL": "https://takebase-staging-tenant-a.firebaseio.com",
 				"CORS_ORIGINS": "https://takebase-staging-app.info8841.workers.dev,https://takebase-staging-admin.pages.dev",
 				"TAKEBASE_ENV": "staging",
-				"DATA_KEY_VERSION": "2"
+				"DATA_KEY_VERSION": "2",
+				"ADMIN_STANDALONE": "off",
+				"ADMIN_AREA": "takebase-staging-tenant-a"
 			},
 			"services": [{ "binding": "GLOBAL", "service": "takebase-staging-global", "entrypoint": "MembershipEntrypoint" }],
 			"d1_databases": [
@@ -116,7 +128,9 @@
 				"FIREBASE_DATABASE_URL": "https://takebase-staging-tenant-b.firebaseio.com",
 				"CORS_ORIGINS": "https://takebase-staging-app.info8841.workers.dev,https://takebase-staging-admin.pages.dev",
 				"TAKEBASE_ENV": "staging",
-				"DATA_KEY_VERSION": "2"
+				"DATA_KEY_VERSION": "2",
+				"ADMIN_STANDALONE": "off",
+				"ADMIN_AREA": "takebase-staging-tenant-b"
 			},
 			"services": [{ "binding": "GLOBAL", "service": "takebase-staging-global", "entrypoint": "MembershipEntrypoint" }],
 			"d1_databases": [
@@ -142,7 +156,9 @@
 				"FIREBASE_DATABASE_URL": "https://takebase-prod-prod-smoke.firebaseio.com",
 				"CORS_ORIGINS": "https://takebase-prod-app.info8841.workers.dev,https://takebase-prod-admin.pages.dev",
 				"TAKEBASE_ENV": "production",
-				"DATA_KEY_VERSION": "1"
+				"DATA_KEY_VERSION": "1",
+				"ADMIN_STANDALONE": "off",
+				"ADMIN_AREA": "takebase-prod-prod-smoke"
 			},
 			"services": [
 				{

@@ -36,6 +36,8 @@ export type AppContext = {
 	requestId: string;
 	log: Logger;
 	now: Date;
+	// The admin area's name for the /_admin door (`takebase-<env>-<tenant>`).
+	adminArea: string;
 };
 
 // The dispatcher user's credentials: Worker secrets, never vars (.dev.vars locally).
@@ -89,5 +91,6 @@ export const createContext = (
 		requestId,
 		log: createLogger({ service: "tenant", tenantId: env.TENANT_ID, requestId }),
 		now,
+		adminArea: (env as { ADMIN_AREA?: string }).ADMIN_AREA || `takebase-${env.TENANT_ID}`,
 	};
 };

@@ -29,6 +29,9 @@ export const tenantRateLimits = (namespace = "728228"): NonNullable<WorkerBindin
 // before it, which differs only by lacking these, is extended in place; any
 // other difference is still drift.
 export const secretsVars = ["TAKEBASE_ENV", "DATA_KEY_VERSION"];
+// What TAKE-54 added: the tenant's /_admin door, off, and its admin area's name.
+// An environment lacking only these is extended in place the same way.
+export const adminVars = ["ADMIN_STANDALONE", "ADMIN_AREA"];
 
 export type BindingAdditions = {
 	vars: Record<string, string>;
@@ -124,7 +127,7 @@ const same = (a: unknown, b: unknown) => JSON.stringify(canonical(a)) === JSON.s
 // The SEGU-223 and SEGU-228 members `live` lacks, or null when anything else differs.
 const missingAdditions = (live: WorkerBindings, expected: WorkerBindings): BindingAdditions | null => {
 	const vars = Object.fromEntries(
-		secretsVars
+		[...secretsVars, ...adminVars]
 			.filter((key) => !(key in (live.vars ?? {})) && key in expected.vars)
 			.map((key) => [key, expected.vars[key] ?? ""]),
 	);
@@ -143,7 +146,7 @@ const tenantSteps = (provider: TenantProvider, plan: TenantPlan): Step[] => {
 	let dispatcherUid: string | null = null;
 	let databaseId: string | null = null;
 	let namespaceId: string | null = null;
-	// Set when the environment exists but lacks only the SEGU-223 members.
+	// Set when the environment exists but lacks only the SEGU-223 or TAKE-54 members.
 	let additions: BindingAdditions | null = null;
 	const need = <T>(value: T | null, what: string) => {
 		if (value === null) throw new Error(`needs the ${what} first`);
