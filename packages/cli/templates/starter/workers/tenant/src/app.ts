@@ -3,21 +3,19 @@ import {
 	authenticateTenantMember,
 	browserCors,
 	checkReadiness,
-	createCollectionAdminRoutes,
 	createCollectionRoutes,
-	createDiagnosticsRoutes,
 	createLogger,
-	createOutboxService,
 	createRealtimeRoutes,
-	createSecretsRoutes,
-	deliverOutbox,
 	rateLimit,
 	requestSizeLimit,
 } from "@takebase/core";
 import { type Context, Hono } from "hono";
 import { collections } from "./collections/index.ts";
 import { createContext } from "./context.ts";
+import { dispatch } from "./dispatch.ts";
 import { requestLocals, runInRequest, useContext } from "./request-store.ts";
+import { tenantAdministration } from "./routes/admin.ts";
+import { operatorRoutes } from "./routes/operator.ts";
 
 // Set per deployment (locally with `wrangler dev --var`); not in wrangler.jsonc.
 type BrowserVars = { CORS_ORIGINS?: string };
@@ -34,18 +32,6 @@ const executionContext = (c: Context) => {
 	} catch {
 		return undefined;
 	}
-};
-
-// Sends committed outbox events to realtime after the response, then prunes
-// delivered events past retention; there is no cron.
-const dispatch = () => {
-	const { realtime, db, waitUntil, log } = useContext();
-	if (!realtime) return;
-	waitUntil(
-		deliverOutbox({ outbox: createOutboxService(db), adapter: realtime }).catch((error) =>
-			log.error("realtime.dispatch_failed", { error }),
-		),
-	);
 };
 
 // The global Worker said this verified user is not a member: end any realtime
@@ -153,39 +139,13 @@ app.route(
 	}),
 );
 
-app.route(
-	"/",
-	createDiagnosticsRoutes({
-		resolve: () => {
-			const { db, tenantId, realtime, revocations, log, now } = useContext();
-			return {
-				auth: requestLocals.get("auth") ?? null,
-				db,
-				tenantId,
-				adapter: realtime,
-				revocations,
-				log,
-				now,
-				dispatch,
-			};
-		},
-	}),
-);
+// The tenant's administration for its Firebase admins (routes/admin.ts).
+app.route("/", tenantAdministration);
 
-app.route(
-	"/",
-	createSecretsRoutes({
-		resolve: () => {
-			const { tenantId, environment, secrets } = useContext();
-			return { auth: requestLocals.get("auth") ?? null, tenantId, environment, secrets };
-		},
-	}),
-);
-
-app.route(
-	"/",
-	createCollectionAdminRoutes({ registry: collections, resolve: () => ({ auth: requestLocals.get("auth") ?? null }) }),
-);
+// The standalone admin door (segudesk-admin contract): 404 unless ADMIN_STANDALONE
+// admits it. It sits behind the membership guard only for the request scope; the
+// operator's access comes from the door, never from a Firebase token.
+app.route("/_admin", operatorRoutes);
 
 app.route(
 	"/",

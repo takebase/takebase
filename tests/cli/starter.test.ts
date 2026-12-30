@@ -117,10 +117,13 @@ describe("the starter template", () => {
 	const copies = [
 		["examples/workers/global/src", "workers/global/src"],
 		["migrations/global", "migrations/global"],
+		["examples/workers/tenant/src/admin", "workers/tenant/src/admin"],
 		["examples/workers/tenant/src/app.ts", "workers/tenant/src/app.ts"],
 		["examples/workers/tenant/src/context.ts", "workers/tenant/src/context.ts"],
+		["examples/workers/tenant/src/dispatch.ts", "workers/tenant/src/dispatch.ts"],
 		["examples/workers/tenant/src/index.ts", "workers/tenant/src/index.ts"],
 		["examples/workers/tenant/src/request-store.ts", "workers/tenant/src/request-store.ts"],
+		["examples/workers/tenant/src/routes", "workers/tenant/src/routes"],
 		["examples/workers/tenant/src/schema/outbox.ts", "workers/tenant/src/schema/outbox.ts"],
 	] as const;
 

@@ -73,6 +73,8 @@ export const tenantPlan = async (
 					FIREBASE_DATABASE_NAMESPACE: localNamespace(environment, tenant),
 					TAKEBASE_ENV: environment.name,
 					DATA_KEY_VERSION: dataKeyVersion,
+					ADMIN_STANDALONE: "off",
+					ADMIN_AREA: `takebase-${environment.name}-${tenant.id}`,
 				},
 				services,
 				d1_databases: [{ binding: "DB", database_name: `takebase-${tenant.id}`, database_id, migrations_dir }],
@@ -102,6 +104,9 @@ export const tenantPlan = async (
 				].join(","),
 				TAKEBASE_ENV: environment.name,
 				DATA_KEY_VERSION: dataKeyVersion,
+				// The /_admin door is off; the admin area is named like the Worker.
+				ADMIN_STANDALONE: "off",
+				ADMIN_AREA: name,
 			},
 			services,
 			d1_databases: [{ binding: "DB", database_name: name, database_id, migrations_dir }],

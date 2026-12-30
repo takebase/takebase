@@ -242,6 +242,10 @@ const stack = async (
 			run(`tenant ${tenant.id}`, project.workers.tenant, "wrangler", [
 				...wranglerDev(tenant.port ?? 0, 9231 + index, tenant.env, {
 					CORS_ORIGINS: browserOrigins,
+					// The same /_admin door and local operator as the global Worker.
+					ADMIN_STANDALONE: "dev",
+					ADMIN_DEV_EMAIL: "operator@example.test",
+					ADMIN_DEV_ROLE: process.env.TAKEBASE_ADMIN_ROLE ?? "admin",
 					FIREBASE_DISPATCHER_EMAIL: dispatcherEmail(environment, tenant.id),
 					FIREBASE_DISPATCHER_PASSWORD: environment.dispatcherPassword ?? "",
 				}),

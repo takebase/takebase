@@ -18,7 +18,13 @@ import { deleteTenant, disableTenant, type LifecycleDeps } from "../../packages/
 const plan: TenantPlan = {
 	rules: (uid) => ({ rules: { dispatcher: uid } }),
 	bindings: (id, secretsId): WorkerBindings => ({
-		vars: { TENANT_ID: "acme", TAKEBASE_ENV: "test", DATA_KEY_VERSION: "1" },
+		vars: {
+			TENANT_ID: "acme",
+			TAKEBASE_ENV: "test",
+			DATA_KEY_VERSION: "1",
+			ADMIN_STANDALONE: "off",
+			ADMIN_AREA: "takebase-test-acme",
+		},
 		services: [{ binding: "GLOBAL", service: "global", entrypoint: "MembershipEntrypoint" }],
 		d1_databases: [{ binding: "DB", database_name: "acme", database_id: id, migrations_dir: "m" }],
 		kv_namespaces: [{ binding: "SECRETS", id: secretsId }],
@@ -211,6 +217,29 @@ describe("tenant provisioning with a mocked provider (S-5-1-01)", () => {
 		await provisionTenant(provider, plan);
 		expect(state.bindings).toEqual(plan.bindings("db-1", "kv-1"));
 		expect(created).toEqual({ secrets: 1, extend: 1 });
+	});
+
+	it("extends an environment provisioned before TAKE-54 with only the /_admin vars, the door off", async () => {
+		const { state, created, provider } = world();
+		Object.assign(state, {
+			realtime: true,
+			dispatcher: "uid-1",
+			database: "db-1",
+			secrets: "kv-1",
+			pending: 0,
+			stale: false,
+			staleAccess: false,
+			deployed: true,
+			registration: { status: "active", url: plan.url },
+		});
+		state.rules = plan.rules("uid-1");
+		const planned = plan.bindings("db-1", "kv-1");
+		const { ADMIN_STANDALONE: _, ADMIN_AREA: __, ...olderVars } = planned.vars;
+		state.bindings = { ...planned, vars: olderVars };
+		await provisionTenant(provider, plan);
+		expect(state.bindings).toEqual(planned);
+		expect(state.bindings?.vars.ADMIN_STANDALONE).toBe("off");
+		expect(created).toEqual({ extend: 1 });
 	});
 
 	it("leaves a tenant's rotated key version alone, and can still repair it", async () => {
