@@ -43,6 +43,16 @@
 	// DATA_KEY_V<DATA_KEY_VERSION>, which is a Worker secret, never a var.
 	"kv_namespaces": [{ "binding": "SECRETS", "id": "local-takebase-tenant-local-secrets" }],
 	"ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "728228", "simple": { "limit": 60, "period": 60 } }],
+	// The /_admin pages (admin/), built into public/_admin by `pnpm run build:admin`.
+	// There is no Wrangler build step: `takebase dev` starts every tenant from this
+	// one folder at once, so the CLI builds the pages once before `dev`, `build` and
+	// `deploy`. The Worker runs first on /_admin, so no admin file is served before
+	// the door, and on its own API and health routes; public/ holds nothing else.
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"run_worker_first": ["/_admin", "/_admin/*", "/api/*", "/health", "/health/*"]
+	},
 	"env": {
 		"tenant-a": {
 			"vars": {

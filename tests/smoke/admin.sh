@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Local acceptance smoke of the SEGU-222 admin (Wave 5-4): static checks
 # (including the admin's svelte-check and its static build to public/), the
-# S-5-4-01 and S-6-5-01 journeys in a browser (pnpm e2e:admin and
-# e2e:admin:recovery), the global Worker's /_admin journey (pnpm e2e:admin:global,
-# Waves 8.3 and 8.4: Access and Backups), and the stack's health with the admin served on :5174 and the
-# global /_admin page on :8787, and each tenant Worker's /_admin operator API
-# (Wave 8.5) answering for its own tenant only. The security details live in
-# the automated tests.
+# S-5-4-01 journey in a browser (pnpm e2e:admin), the global Worker's /_admin
+# journey (pnpm e2e:admin:global, Waves 8.3 and 8.4: Access and Backups), each
+# tenant Worker's /_admin journey (pnpm e2e:admin:tenant, Wave 8.6: Diagnostics
+# and Secrets), and the stack's health with the admin served on :5174, the
+# global /_admin page on :8787, and each tenant Worker's /_admin page and
+# operator API (Waves 8.5 and 8.6) answering for its own tenant only. The
+# security details live in the automated tests.
 #
 #   pnpm smoke:admin            static checks, the journey, then the local stack
 #   pnpm smoke:admin --quick    skip lint, typecheck and pnpm test
@@ -52,13 +53,14 @@ section "S-5-4-01 journey (Playwright starts its own stack)"
 run pnpm e2e:admin
 check "pnpm e2e:admin" 0 "2 passed"
 
-section "S-6-5-01 journey (Playwright starts its own stack)"
-run pnpm e2e:admin:recovery
-check "pnpm e2e:admin:recovery" 0 "2 passed"
-
 section "The global Worker's /_admin journey (Playwright starts its own stack)"
 run pnpm e2e:admin:global
 check "pnpm e2e:admin:global" 0 "2 passed"
+(cd "$ROOT" && pnpm dev:stack:stop >/dev/null 2>&1)
+
+section "Each tenant Worker's /_admin journey (Playwright starts its own stack)"
+run pnpm e2e:admin:tenant
+check "pnpm e2e:admin:tenant" 0 "4 passed"
 # Frees anything Playwright's stack left on the ports before the next start.
 (cd "$ROOT" && pnpm dev:stack:stop >/dev/null 2>&1)
 
@@ -86,6 +88,12 @@ for pair in tenant-a:8788 tenant-b:8789; do
 	other="tenant-a"
 	[ "$tenant" = tenant-a ] && other="tenant-b"
 	refute "$tenant's diagnostics do not show $other" "\"tenantId\":\"$other\""
+	run curl -fsSi "http://localhost:$port/_admin/"
+	check "$tenant's /_admin/ serves its page under the CSP" 0 "content-security-policy: default-src 'self'" '<div id="admin">'
+	script="$(printf '%s' "$OUT" | sed -n 's|.*src="/_admin/\(assets/[^"]*\.js\)".*|\1|p' | head -1)"
+	run curl -fsSI "http://localhost:$port/_admin/$script"
+	check "$tenant's /_admin/ page script is served" 0 "text/javascript" "immutable"
 done
+echo "  Open http://localhost:8788/_admin/ and http://localhost:8789/_admin/ to see each tenant's Diagnostics and Secrets."
 
 finish

@@ -1,5 +1,7 @@
 export type { AdminDoorResult, AdminDoorVars } from "./admin/door.ts";
 export { adminPath, adminPrefix, auditAdminAction, isAdminPath, openAdminDoor } from "./admin/door.ts";
+export type { AdminAssets } from "./admin/pages.ts";
+export { adminCsp, adminEntry, serveAdminPage } from "./admin/pages.ts";
 export type { AdminActor, AdminRole } from "./admin/roles.ts";
 export { adminRoleAllows, adminRoles, isAdminRole, parseAdminRoles } from "./admin/roles.ts";
 export type { FirebaseProviderOptions, FirebaseSettings, FirebaseVars, SigningKeys } from "./auth/firebase.ts";

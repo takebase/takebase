@@ -1,4 +1,11 @@
-import { type AdminActor, type AdminRole, adminRoleAllows, auditAdminAction } from "@takebase/core";
+import {
+	type AdminActor,
+	type AdminRole,
+	adminEntry,
+	adminRoleAllows,
+	auditAdminAction,
+	serveAdminPage,
+} from "@takebase/core";
 import { type Context, Hono } from "hono";
 import { requestLocals, useContext } from "../request-store.ts";
 import { tenantAdministration } from "../routes/admin.ts";
@@ -8,15 +15,14 @@ import { fail } from "../routes/caller.ts";
 // `describeAdmin()` and one `handleAdmin(request, path, actor)` for every door.
 // Today the only door is /_admin (routes/operator.ts); a Segudesk door would call
 // the same two functions. Paths here are relative to the admin base:
-// - `/`: the host page, under the contract's CSP and never cached;
-// - `/assets/*`: the built, hashed files, cached for a year;
+// - `/` and `/assets/*`: the host page and its files, served by @takebase/core's
+//   `serveAdminPage` (the contract's CSP, caching, 404 until built);
 // - `/api/tenants` and `/api/tenants/:tenantId/…`: the operator API, with each
 //   action's minimum role enforced here, whatever the UI shows.
 // The pages are built from ../admin into public/_admin by Wrangler's build step.
 
-export const adminCsp =
-	"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
-const immutable = "public, max-age=31536000, immutable";
+export { adminCsp } from "@takebase/core";
+
 const adminVersion = "0.1.0";
 
 export type AdminAction = { name: string; minRole: AdminRole; dangerous?: boolean };
@@ -77,52 +83,18 @@ api.use("/api/tenants/:tenantId/*", async (c, next) => {
 api.route("/api/tenants", tenantAdministration);
 api.all("*", (c) => fail(c, "not_found", "Not found"));
 
-const notBuilt = () =>
-	Response.json({ error: { code: "not_found", message: "The admin pages are not built" } }, { status: 404 });
-
-// A file from the built admin, read through the ASSETS binding.
-const builtFile = (path: string) => {
-	const { adminAssets } = useContext();
-	return adminAssets ? adminAssets.fetch(new URL(`/_admin${path}`, "https://assets.invalid")) : null;
-};
-
-const hostPage = async () => {
-	const page = await builtFile("/");
-	if (!page?.ok) return notBuilt();
-	const response = new Response(page.body, page);
-	response.headers.set("content-security-policy", adminCsp);
-	response.headers.set("cache-control", "no-cache");
-	return response;
-};
-
-const hashedFile = async (path: string) => {
-	const file = await builtFile(path);
-	if (!file?.ok) return notBuilt();
-	const response = new Response(file.body, file);
-	response.headers.set("cache-control", immutable);
-	return response;
-};
-
-// The built host page's module, from the Vite manifest (null until built).
-const entry = async () => {
-	const manifest = await builtFile("/manifest.json");
-	if (!manifest?.ok) return null;
-	const files = (await manifest.json()) as Record<string, { file?: string; isEntry?: boolean }>;
-	return files["index.html"]?.file ?? null;
-};
-
 export const describeAdmin = async () => ({
 	api: "1.x",
 	name: useContext().adminArea,
 	title: "Takebase",
 	version: adminVersion,
-	entry: await entry(),
+	entry: await adminEntry(useContext().adminAssets),
 	actions: adminActions,
 });
 
 export const handleAdmin = async (request: Request, path: string, actor: AdminActor): Promise<Response> => {
-	if (path === "/") return hostPage();
-	if (path.startsWith("/assets/")) return hashedFile(path);
+	const page = await serveAdminPage(useContext().adminAssets, path);
+	if (page) return page;
 	requestLocals.set("operator", actor);
 	const url = new URL(request.url);
 	url.pathname = path;

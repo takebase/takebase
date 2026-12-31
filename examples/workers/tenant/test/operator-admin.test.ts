@@ -61,7 +61,7 @@ describe("the tenant /_admin door", () => {
 			actions: { name: string; minRole: string }[];
 		};
 		expect(describe.name).toBe(`takebase-local-${env.TENANT_ID}`);
-		expect(describe.actions).toContainEqual({ name: "retryOutbox", minRole: "support" });
+		expect(describe.actions).toContainEqual({ name: "retryOutbox", minRole: "support", dangerous: true });
 	});
 
 	it("lets a viewer read this tenant's diagnostics, secrets and collections, but not retry", async () => {

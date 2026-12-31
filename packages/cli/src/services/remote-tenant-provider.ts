@@ -17,7 +17,7 @@ import { newestAccessRevision, type TenantProvider } from "./provisioning.ts";
 import {
 	applyRemoteMigrations,
 	defaultRemoteDeps,
-	deployWorker,
+	deployTenantWorker,
 	getUrl,
 	healthy,
 	pendingRemoteMigrations,
@@ -241,7 +241,7 @@ export const remoteTenantProvider = (
 		// Deployed means its /health answers for this tenant; `takebase deploy` updates code.
 		deployed: async () => healthy({ tenantId: tenant.id })(await getUrl(deps, health)),
 		deploy: async () => {
-			deployWorker(deps, project.workers.tenant, tenant.env, environment, tenantSecrets(environment, tenant.id));
+			deployTenantWorker(deps, project, tenant.env, environment, tenantSecrets(environment, tenant.id));
 			await waitForUrl(deps, health, healthy({ tenantId: tenant.id }));
 		},
 		registration: async () => {

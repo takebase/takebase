@@ -36,9 +36,14 @@ export type AppContext = {
 	requestId: string;
 	log: Logger;
 	now: Date;
-	// The admin area's name for the /_admin door (`takebase-<env>-<tenant>`).
+	// The built /_admin pages (ASSETS binding, admin/core.ts), null when this
+	// Worker has none, and the admin area's name (`takebase-<env>-<tenant>`).
+	adminAssets: Fetcher | null;
 	adminArea: string;
 };
+
+// Optional here: a Worker without the admin pages has neither.
+type AdminBindings = { ASSETS?: Fetcher; ADMIN_AREA?: string };
 
 // The dispatcher user's credentials: Worker secrets, never vars (.dev.vars locally).
 type RealtimeSecrets = { FIREBASE_DISPATCHER_EMAIL?: string; FIREBASE_DISPATCHER_PASSWORD?: string };
@@ -91,6 +96,7 @@ export const createContext = (
 		requestId,
 		log: createLogger({ service: "tenant", tenantId: env.TENANT_ID, requestId }),
 		now,
-		adminArea: (env as { ADMIN_AREA?: string }).ADMIN_AREA || `takebase-${env.TENANT_ID}`,
+		adminAssets: (env as AdminBindings).ASSETS ?? null,
+		adminArea: (env as AdminBindings).ADMIN_AREA || `takebase-${env.TENANT_ID}`,
 	};
 };
