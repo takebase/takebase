@@ -21,7 +21,7 @@ import {
 	verifySecrets,
 	writeProgress,
 } from "./key-rotation.ts";
-import { deployWorker, getUrl, healthy, type RemoteDeps, tenantSecrets, waitForUrl } from "./remote-workers.ts";
+import { deployTenantWorker, getUrl, healthy, type RemoteDeps, tenantSecrets, waitForUrl } from "./remote-workers.ts";
 import { importDataKey } from "./secret-envelopes.ts";
 
 // `takebase secrets rotate` and `takebase secrets recover` (SEGU-224) for one
@@ -244,7 +244,7 @@ export const rotateKey = async (
 					replaceJsoncProperty(readFileSync(file, "utf8"), ["env", tenant.env, "vars"], "DATA_KEY_VERSION", String(to)),
 				);
 			}
-			deployWorker(deps, project.workers.tenant, tenant.env, environment, tenantSecrets(environment, tenant.id));
+			deployTenantWorker(deps, project, tenant.env, environment, tenantSecrets(environment, tenant.id));
 			const { url } = tenantEndpoint(project, environment, tenant.id);
 			await waitForUrl(deps, `${url}/health`, healthy({ tenantId: tenant.id }));
 			// Instances still on the old version may write with the old key until they are replaced.

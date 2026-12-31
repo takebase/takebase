@@ -76,24 +76,10 @@ test("the staging admin administers tenant A, follows realtime and signs out", a
 		await expect(row).toBeVisible();
 	});
 
-	await test.step("readiness and the outbox", async () => {
-		await screen(page, "Diagnostics");
-		await expect(page.getByTestId("readiness").locator('tr[data-worker="global"]')).toHaveAttribute(
-			"data-status",
-			"ok",
-		);
-		await expect(page.getByTestId("readiness").locator('tr[data-worker="tenant"]')).toHaveAttribute(
-			"data-status",
-			"ok",
-		);
-		await expect(async () => {
-			await page.getByTestId("diagnostics").getByRole("button", { name: "Refresh" }).click();
-			await expect(page.getByTestId("outbox").locator('[data-count="pending"]')).toHaveText("0", { timeout: 2_000 });
-		}).toPass();
-	});
-
+	// Readiness and the outbox moved to each tenant Worker's /_admin (Wave 8.6),
+	// which is off on staging until its access mode (Wave 11.4).
 	await test.step("a deep link reloads through the SPA fallback", async () => {
-		const response = await page.goto(`${adminUrl()}/diagnostics`);
+		const response = await page.goto(`${adminUrl()}/collections`);
 		expect(response?.status()).toBe(200);
 		await expect(page.getByTestId("user")).toHaveText(users.probe.email);
 		// The selected tenant lives in memory only, so the screen asks again.
@@ -116,8 +102,4 @@ test("an agent who is no admin gets the staging Workers' refusal on every admin 
 
 	await screen(page, "Collections");
 	await expect(page.getByTestId("collections-error")).toHaveText(refused);
-
-	await screen(page, "Diagnostics");
-	await expect(page.getByTestId("diagnostics-error")).toHaveText(refused);
-	await expect(page.getByTestId("outbox")).toHaveCount(0);
 });

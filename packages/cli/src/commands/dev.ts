@@ -17,9 +17,10 @@ import { localKeyFile } from "../services/key-installation.ts";
 import { localKeys } from "../services/key-lifecycle.ts";
 import { applyMigrations } from "../services/migration-service.ts";
 import { provisionTenant } from "../services/provisioning.ts";
+import { buildTenantPages } from "../services/remote-workers.ts";
 import { listRestores } from "../services/restore-execution.ts";
 import { localTenantProvider, tenantPlan } from "../services/tenant-providers.ts";
-import { resolveTarget } from "../worker-target.ts";
+import { resolveTarget, runAnyTool } from "../worker-target.ts";
 
 // `takebase dev`: the whole local stack. It runs itself inside
 // `firebase emulators:exec` (Auth and RTDB emulators of the environment's
@@ -231,6 +232,8 @@ const stack = async (
 			}),
 		);
 		await ready(`http://localhost:${environment.globalPort}/health`);
+		// The tenants' /_admin pages, built once: every tenant runs from that folder.
+		if (buildTenantPages(runAnyTool, project)) io.stdout("tenant admin pages: built\n");
 		environment.tenants.forEach((tenant, index) => {
 			// Each tenant Worker gets only its own data keys (two only while a
 			// rotation is unfinished), from a mode-600 file that is removed when the

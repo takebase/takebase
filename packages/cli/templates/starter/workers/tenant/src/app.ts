@@ -2,7 +2,6 @@ import {
 	AuthError,
 	authenticateTenantMember,
 	browserCors,
-	checkReadiness,
 	createCollectionRoutes,
 	createLogger,
 	createRealtimeRoutes,
@@ -15,15 +14,11 @@ import { createContext } from "./context.ts";
 import { dispatch } from "./dispatch.ts";
 import { requestLocals, runInRequest, useContext } from "./request-store.ts";
 import { tenantAdministration } from "./routes/admin.ts";
+import { healthRoutes } from "./routes/health.ts";
 import { operatorRoutes } from "./routes/operator.ts";
 
 // Set per deployment (locally with `wrangler dev --var`); not in wrangler.jsonc.
 type BrowserVars = { CORS_ORIGINS?: string };
-
-const checkDatabase = async () => {
-	const row = await useContext().db.prepare("select 1 as ok").first<{ ok: number }>();
-	return row?.ok === 1;
-};
 
 // Hono throws when there is no ExecutionContext (e.g. app.request in tests).
 const executionContext = (c: Context) => {
@@ -89,41 +84,8 @@ app.use("*", (c, next) =>
 	}),
 );
 
-app.get("/health", async (c) => {
-	const { service, tenantId } = useContext();
-	return c.json({ service, tenantId, status: "ok", database: (await checkDatabase()) ? "ok" : "error" });
-});
-
-// Secrets readiness: no key installed yet is "unconfigured" (the Worker
-// serves without secrets); a key that cannot open KV's canary is an error.
-// The check writes the canary on first use, with random bytes only.
-const checkSecrets = async () => {
-	const { secrets } = useContext();
-	if (!secrets) return "unconfigured" as const;
-	const state = await secrets.check();
-	return state === "ok" ? true : state === "mismatch" ? false : ("unconfigured" as const);
-};
-
-// Dependency readiness; `/health` above stays the plain liveness answer. The
-// global check reads this tenant's pending revocation over the RPC binding;
-// realtime is only checked for settings, so health never signs in to Firebase.
-app.get("/health/ready", async (c) => {
-	const { service, tenantId, revocations, realtime, log } = useContext();
-	const readiness = await checkReadiness(
-		service,
-		{
-			database: checkDatabase,
-			global: async () => {
-				await revocations.pendingRevocation(tenantId);
-				return true;
-			},
-			realtime: async () => (realtime ? true : "unconfigured"),
-			secrets: checkSecrets,
-		},
-		log,
-	);
-	return c.json({ ...readiness, tenantId }, readiness.status === "error" ? 503 : 200);
-});
+// Liveness and dependency readiness (routes/health.ts).
+app.route("/", healthRoutes);
 
 app.route(
 	"/",

@@ -1,0 +1,64 @@
+import type {
+	OutboxRetryRequest,
+	OutboxRetryResult,
+	Readiness,
+	TenantDiagnostics,
+	TenantSecretsReport,
+} from "@takebase/contracts";
+
+// The admin pages' only way to the tenant Worker: JSON calls relative to
+// `apiBase` ("/_admin/" standalone), so the same pages can later run under
+// another host. The Worker decides every request; a refusal comes back as its
+// message. Every answer is this Worker's own tenant: there is no tenant to pick.
+
+export type Operator = { email: string; role: "viewer" | "support" | "admin" };
+export type TenantReadiness = Readiness & { tenantId: string };
+
+// A refused or failed call: the Worker's message, and its HTTP status.
+export type AdminApiError = Error & { status: number };
+
+const apiError = (status: number, message: string): AdminApiError => Object.assign(new Error(message), { status });
+
+const call = async <T>(apiBase: string, path: string, init?: { method: string; body?: unknown }): Promise<T> => {
+	const response = await fetch(`${apiBase}${path}`, {
+		method: init?.method ?? "GET",
+		headers: init?.body === undefined ? {} : { "content-type": "application/json" },
+		body: init?.body === undefined ? undefined : JSON.stringify(init.body),
+	});
+	const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
+	if (!response.ok) throw apiError(response.status, body?.error?.message ?? `Request failed (${response.status})`);
+	return body as T;
+};
+
+export const adminApi = (apiBase: string) => ({
+	me: () => call<Operator>(apiBase, "me"),
+	readiness: () => call<TenantReadiness>(apiBase, "api/readiness"),
+	diagnostics: () => call<TenantDiagnostics>(apiBase, "api/diagnostics"),
+	retryOutbox: (request: OutboxRetryRequest) =>
+		call<OutboxRetryResult>(apiBase, "api/outbox/retry", { method: "POST", body: request }),
+	secrets: () => call<TenantSecretsReport>(apiBase, "api/secrets"),
+});
+
+export type AdminApi = ReturnType<typeof adminApi>;
+
+// Events to the host page (segudesk-admin contract), so a page never knows
+// which host it runs in: a toast, and a confirmation before a dangerous action.
+export const toast = (from: Element, message: string, kind: "info" | "success" | "error" = "info") =>
+	from.dispatchEvent(new CustomEvent("desk:toast", { detail: { message, kind }, bubbles: true, composed: true }));
+
+export const confirmAction = (from: Element, title: string, message: string, confirmLabel: string) =>
+	new Promise<boolean>((resolve) => {
+		const detail = {
+			title,
+			message,
+			confirmLabel,
+			dangerous: true,
+			respond: (confirmed: boolean) => resolve(confirmed),
+		};
+		from.dispatchEvent(new CustomEvent("desk:confirm", { detail, bubbles: true, composed: true }));
+	});
+
+// The operator command that rotates this tenant's key, for the review. The
+// browser never rotates: the operator's CLI holds the keys file and escrow.
+export const rotationCommand = (report: TenantSecretsReport) =>
+	`takebase secrets rotate ${report.tenantId} --env ${report.environment ?? "local"}`;

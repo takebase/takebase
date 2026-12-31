@@ -1,15 +1,27 @@
-import { type AdminActor, type AdminRole, adminRoleAllows, auditAdminAction } from "@takebase/core";
+import {
+	type AdminActor,
+	type AdminRole,
+	adminEntry,
+	adminRoleAllows,
+	auditAdminAction,
+	serveAdminPage,
+} from "@takebase/core";
 import { type Context, Hono } from "hono";
 import { requestLocals, useContext } from "../request-store.ts";
 import { tenantAdministration } from "../routes/admin.ts";
+import { tenantReadiness } from "../routes/health.ts";
 
 // The tenant Worker's admin core (segudesk-admin contract): one
 // `describeAdmin()` and one `handleAdmin(request, path, actor)` for every door.
 // Today the only door is /_admin (routes/operator.ts). Paths here are relative
-// to the admin base; `/api/<x>` reaches the tenant's own `/api/admin/<x>`
-// handlers (routes/admin.ts), so nothing is duplicated. Each action's minimum
-// operator role is enforced here, whatever the UI shows. The pages come later
-// (Waves 8.6 and 8.7).
+// to the admin base:
+// - `/` and `/assets/*`: the host page and its files (Diagnostics and Secrets),
+//   built from ../admin into public/_admin by the CLI and served by
+//   @takebase/core's `serveAdminPage`;
+// - `/api/readiness`: this tenant's dependency readiness (routes/health.ts);
+// - `/api/<x>`: the tenant's own `/api/admin/<x>` handlers (routes/admin.ts),
+//   so nothing is duplicated.
+// Each action's minimum operator role is enforced here, whatever the UI shows.
 
 const adminVersion = "0.1.0";
 
@@ -18,8 +30,9 @@ export type AdminAction = { name: string; minRole: AdminRole; dangerous?: boolea
 export const adminActions: AdminAction[] = [
 	{ name: "listCollections", minRole: "viewer" },
 	{ name: "viewDiagnostics", minRole: "viewer" },
+	{ name: "viewReadiness", minRole: "viewer" },
 	{ name: "viewSecrets", minRole: "viewer" },
-	{ name: "retryOutbox", minRole: "support" },
+	{ name: "retryOutbox", minRole: "support", dangerous: true },
 ];
 
 const fail = (c: Context, status: 403 | 404, code: string, message: string) =>
@@ -63,6 +76,7 @@ const forward = (c: Context) => {
 	return tenantAdministration.fetch(new Request(url, c.req.raw));
 };
 
+api.get("/api/readiness", async (c) => c.json(await tenantReadiness()));
 api.get("/api/collections", forward);
 api.get("/api/diagnostics", forward);
 api.get("/api/secrets", forward);
@@ -74,11 +88,13 @@ export const describeAdmin = async () => ({
 	name: useContext().adminArea,
 	title: "Takebase",
 	version: adminVersion,
-	entry: null,
+	entry: await adminEntry(useContext().adminAssets),
 	actions: adminActions,
 });
 
 export const handleAdmin = async (request: Request, path: string, actor: AdminActor): Promise<Response> => {
+	const page = await serveAdminPage(useContext().adminAssets, path);
+	if (page) return page;
 	requestLocals.set("operator", actor);
 	const url = new URL(request.url);
 	url.pathname = path;

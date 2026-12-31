@@ -18,8 +18,10 @@ import {
 } from "./environment.ts";
 import {
 	applyRemoteMigrations,
+	buildTenantPages,
 	deployWorker,
 	getUrl,
+	hasTenantPages,
 	healthy,
 	pendingRemoteMigrations,
 	type RemoteDeps,
@@ -171,6 +173,8 @@ export const buildAdmin = (deps: RemoteDeps, project: ProjectConfig, environment
 	if (result.status !== 0) throw new CliError(`The admin build failed:\n${outputTail(result.output)}`);
 };
 
+const tenantPagesStep = { step: "tenant admin pages build", detail: "admin/ -> public/_admin" };
+
 const adminOutput = (project: ProjectConfig) => join(project.root, "public");
 
 // Whether the account already has the admin's Pages project (read-only). An
@@ -199,6 +203,7 @@ export const buildEnvironment = (
 		report({ step: `${label} bundle`, outcome: "done", detail: `${env ?? "top level"} -> dist/` });
 	};
 	bundle("global", project.workers.global, environment.globalEnv);
+	if (buildTenantPages(deps.run, project)) report({ ...tenantPagesStep, outcome: "done" });
 	for (const { tenant, worker } of targets.tenants) {
 		if (worker) bundle(`tenant ${tenant.id}`, project.workers.tenant, tenant.env);
 		else report({ step: `tenant ${tenant.id} bundle`, outcome: "skipped", detail: "no Wrangler environment yet" });
@@ -302,6 +307,8 @@ export const deployEnvironment = async (
 					deps.run,
 				);
 	const registered = new Map(rows.map((row) => [String(row.id), row]));
+	// Built once, before the first tenant that deploys.
+	let pagesBuilt = false;
 	for (const { tenant, worker: tenantWorker } of targets.tenants) {
 		if (onlyTenant !== undefined && tenant.id !== onlyTenant) continue;
 		const label = `tenant ${tenant.id}`;
@@ -327,6 +334,11 @@ export const deployEnvironment = async (
 		}
 		const url = workerUrl(environment, tenantWorker.workerName);
 		if (row.url !== url) throw new CliError(`Tenant ${tenant.id} is registered with ${String(row.url)}, not ${url}`);
+		if (!pagesBuilt) {
+			pagesBuilt = true;
+			if (plan && hasTenantPages(project)) emit({ ...tenantPagesStep, outcome: "would run" });
+			else if (!plan && buildTenantPages(deps.run, project)) emit({ ...tenantPagesStep, outcome: "done" });
+		}
 		migrations(label, project.workers.tenant, tenant.env);
 		await worker(
 			label,

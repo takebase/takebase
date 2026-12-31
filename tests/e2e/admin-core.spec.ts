@@ -95,33 +95,13 @@ test("an admin administers tenant A, follows realtime, is refused where the rule
 		await expect(row).toBeVisible();
 	});
 
-	await test.step("outbox and diagnostics", async () => {
-		await screen(page, "Diagnostics");
-		await expect(page.getByTestId("readiness").locator('tr[data-worker="global"]')).toHaveAttribute(
-			"data-status",
-			"ok",
-		);
-		await expect(page.getByTestId("readiness").locator('tr[data-worker="tenant"]')).toHaveAttribute(
-			"data-status",
-			"ok",
-		);
-		// Delivery runs after each write's response, so the counts settle shortly.
-		await expect(async () => {
-			await page.getByTestId("diagnostics").getByRole("button", { name: "Refresh" }).click();
-			await expect(page.getByTestId("outbox").locator('[data-count="pending"]')).toHaveText("0", { timeout: 1_000 });
-		}).toPass();
-		expect(Number(await page.getByTestId("outbox").locator('[data-count="delivered"]').textContent())).toBeGreaterThan(
-			0,
-		);
-		await expect(page.getByTestId("outbox").locator('[data-count="dead"]')).toHaveText("0");
-		await expect(page.getByTestId("migrations").locator("li").first()).toBeVisible();
-	});
-
+	// Diagnostics and Secrets moved to each tenant Worker's /_admin (Wave 8.6,
+	// tests/e2e/tenant-admin.spec.ts).
 	await test.step("tenant B's Worker refuses a member who is no admin there", async () => {
 		await selectTenant(page, "Tenant B");
-		await expect(page.getByTestId("diagnostics")).toHaveAttribute("data-tenant", "tenant-b");
-		await expect(page.getByTestId("diagnostics-error")).toHaveText(refused);
-		await expect(page.getByTestId("outbox")).toHaveCount(0);
+		await expect(page.getByTestId("collections")).toHaveAttribute("data-tenant", "tenant-b");
+		await expect(page.getByTestId("collections-error")).toHaveText(refused);
+		await expect(page.getByTestId("rule-matrix")).toHaveCount(0);
 	});
 
 	await test.step("sign out leaves nothing behind", async () => {
@@ -142,8 +122,4 @@ test("a member who is no admin gets the Workers' refusal on every admin screen",
 	await screen(page, "Collections");
 	await expect(page.getByTestId("collections-error")).toHaveText(refused);
 	await expect(page.getByRole("navigation", { name: "Collections" })).toHaveCount(0);
-
-	await screen(page, "Diagnostics");
-	await expect(page.getByTestId("diagnostics-error")).toHaveText(refused);
-	await expect(page.getByTestId("outbox")).toHaveCount(0);
 });

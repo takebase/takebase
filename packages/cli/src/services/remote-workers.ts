@@ -1,8 +1,13 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { CliError } from "../errors.ts";
-import { dispatcherEmail, dispatcherPasswordKey, type EnvironmentConfig } from "../project-config.ts";
+import {
+	dispatcherEmail,
+	dispatcherPasswordKey,
+	type EnvironmentConfig,
+	type ProjectConfig,
+} from "../project-config.ts";
 import { readSecretsFile } from "../secrets-file.ts";
 import { outputTail, runAnyTool, type ToolRunner } from "../worker-target.ts";
 import { cloudflareEnv } from "./environment.ts";
@@ -82,6 +87,32 @@ export const tenantSecrets = (environment: EnvironmentConfig, tenantId: string) 
 
 // `wrangler deploy` for one environment. Secrets go up with the version from
 // a temporary mode-600 file that is removed afterwards; never on a command line.
+// The tenant Worker's /_admin pages (its admin/ folder, when it has one), built
+// into its public/_admin. Every tenant runs and deploys from that one folder, so
+// the CLI builds them once, before `dev`, `build` and the tenant deploys, rather
+// than a Wrangler build step per tenant racing on the same files.
+export const hasTenantPages = (project: ProjectConfig) =>
+	existsSync(join(project.workers.tenant, "admin", "vite.config.ts"));
+
+export const buildTenantPages = (run: ToolRunner, project: ProjectConfig) => {
+	if (!hasTenantPages(project)) return false;
+	const result = run(project.workers.tenant, "vite", ["build", "--config", "admin/vite.config.ts"]);
+	if (result.status !== 0) throw new CliError(`The tenant admin pages build failed:\n${outputTail(result.output)}`);
+	return true;
+};
+
+// A tenant Worker deploy: its pages first (once per call), then the Worker.
+export const deployTenantWorker = (
+	deps: RemoteDeps,
+	project: ProjectConfig,
+	env: string | undefined,
+	environment: EnvironmentConfig,
+	secrets?: Record<string, string>,
+) => {
+	buildTenantPages(deps.run, project);
+	deployWorker(deps, project.workers.tenant, env, environment, secrets);
+};
+
 export const deployWorker = (
 	deps: RemoteDeps,
 	dir: string,

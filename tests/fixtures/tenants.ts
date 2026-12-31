@@ -127,6 +127,33 @@ export const removePolicy = (tenant: TenantId, id: string) =>
 		`delete from policies where id = ${text(id)};`,
 	]);
 
+// Runs SQL on a tenant's local D1 while the stack runs.
+const tenantSql = (tenant: TenantId, command: string) =>
+	wrangler(workerDir("tenant"), [
+		"d1",
+		"execute",
+		"DB",
+		"--local",
+		"--env",
+		tenant,
+		"--persist-to",
+		`.wrangler/state-${tenant}`,
+		"--command",
+		command,
+	]);
+
+// A delivery that gave up after 10 attempts, as the admin's Diagnostics shows
+// it, and its removal. The record id is a fixed string; nothing is read from it.
+export const addDeadEvent = (tenant: TenantId, id: string) => {
+	const now = text(new Date().toISOString());
+	tenantSql(
+		tenant,
+		`insert into takebase_outbox (id, collection, operation, record_id, created, status, attempts, available_at) values (${text(id)}, 'policies', 'update', 'dead-fixture', ${now}, 'dead', 10, ${now});`,
+	);
+};
+export const removeOutboxEvent = (tenant: TenantId, id: string) =>
+	tenantSql(tenant, `delete from takebase_outbox where id = ${text(id)};`);
+
 // Seeds the fixture users and memberships, run by `takebase dev --seed` after
 // it provisioned both tenants (dispatchers, rules, local D1, registration).
 // Tenants are forced active and memberships rewritten, because uids change
