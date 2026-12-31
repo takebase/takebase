@@ -1,34 +1,17 @@
 import { expect, type Page, test } from "@playwright/test";
-import { adminOrigin, password, removePolicy, signIn, tenants, tenantUrl, users } from "../fixtures/tenants.ts";
+import { adminOrigin, password, signIn, users } from "../fixtures/tenants.ts";
 
 // S-5-4-01 (SEGU-222): the admin (packages/adminui, :5174) in a real browser
-// against the local stack. It uses the public SDK only, so every refusal below
-// comes from a Worker. Calls made from the test itself stand for another user
-// working in the same tenant.
-
-const tenantA = tenantUrl(tenants.find(({ id }) => id === "tenant-a")?.port ?? 0);
-const records = `${tenantA}/api/collections/policies/records`;
-const refused = "Only an admin of this tenant may do this";
-
-const api = async (token: string, method: string, url: string, body?: unknown) => {
-	const response = await fetch(url, {
-		method,
-		headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-		body: body === undefined ? undefined : JSON.stringify(body),
-	});
-	expect(response.ok, `${method} ${url}`).toBe(true);
-	return (await response.json()) as { id: string };
-};
+// against the local stack. It uses the public SDK only. Its screens moved to the
+// Workers' own /_admin: members, roles and invitations to the global Worker's
+// (Wave 8.3, tests/e2e/global-admin.spec.ts), and Diagnostics, Secrets and
+// Collections to each tenant Worker's (Waves 8.6 and 8.7,
+// tests/e2e/tenant-admin.spec.ts). What stays is signing in, picking a tenant
+// and signing out.
 
 // Playwright waits for the app (:5173); the admin starts alongside it.
 test.beforeAll(async () => {
 	await expect(async () => expect((await fetch(adminOrigin)).ok).toBe(true)).toPass({ timeout: 30_000 });
-});
-
-// The other specs expect tenant A without policies; the API never deletes one.
-const created: string[] = [];
-test.afterAll(() => {
-	for (const id of created) removePolicy("tenant-a", id);
 });
 
 const signInAs = async (page: Page, email: string) => {
@@ -43,18 +26,8 @@ const signInAs = async (page: Page, email: string) => {
 const selectTenant = (page: Page, name: string) =>
 	page.getByTestId("tenants").getByRole("button").filter({ hasText: name }).click();
 
-const screen = (page: Page, name: string) =>
-	page.getByRole("navigation", { name: "Screens" }).getByRole("link", { name }).click();
-
-test("an admin administers tenant A, follows realtime, is refused where the rules say so, and signs out", async ({
-	page,
-}) => {
-	const alice = await signIn(users.alice.email);
+test("an admin picks tenant A, sees where they are no admin, and signs out", async ({ page }) => {
 	const carol = await signIn(users.carol.email);
-	const number = `ADM-${Date.now().toString(36)}`;
-	const { id } = await api(alice.token, "POST", records, { number, holder: "Admin Journey", status: "pending" });
-	created.push(id);
-	const row = page.getByTestId("records").locator(`tr[data-id="${id}"]`);
 
 	await test.step("sign in and select tenant A", async () => {
 		await signInAs(page, users.carol.email);
@@ -63,63 +36,24 @@ test("an admin administers tenant A, follows realtime, is refused where the rule
 		await expect(page.getByTestId("not-admin")).toHaveCount(0);
 	});
 
-	// Members, roles and invitations moved to the global Worker's /_admin
-	// (Wave 8.3, tests/e2e/global-admin.spec.ts); the rule matrix stays here.
-	await test.step("the rule matrix", async () => {
-		await screen(page, "Collections");
-		const policies = page.getByTestId("rule-matrix").locator('tr[data-collection="policies"]');
-		await expect(policies.locator('td[data-operation="delete"]')).toHaveText("deny");
-		await expect(policies.locator('td[data-operation="update"]')).toHaveText("tenantMember");
-	});
-
-	await test.step("update a policy", async () => {
-		await page.getByTestId("collections").getByRole("button", { name: "policies" }).click();
-		await expect(page.getByTestId("realtime")).toHaveAttribute("data-live", "true");
-		await row.getByRole("button", { name: "Edit" }).click();
-		await page.getByTestId("record-form").getByLabel("status").fill("active");
-		await page.getByTestId("record-form").getByRole("button", { name: "Save" }).click();
-		await expect(page.getByTestId("record-form")).toHaveCount(0);
-		await expect(row).toContainText("active");
-	});
-
-	await test.step("another user's change arrives through realtime", async () => {
-		const before = Number(await page.getByTestId("refetches").textContent());
-		await api(alice.token, "PATCH", `${records}/${id}`, { status: "cancelled" });
-		await expect(row).toContainText("cancelled");
-		expect(Number(await page.getByTestId("refetches").textContent())).toBeGreaterThan(before);
-	});
-
-	await test.step("the delete rule refuses even an admin", async () => {
-		await row.getByRole("button", { name: "Delete" }).click();
-		await expect(page.getByTestId("collections-error")).toBeVisible();
-		await expect(row).toBeVisible();
-	});
-
-	// Diagnostics and Secrets moved to each tenant Worker's /_admin (Wave 8.6,
-	// tests/e2e/tenant-admin.spec.ts).
-	await test.step("tenant B's Worker refuses a member who is no admin there", async () => {
+	await test.step("tenant B, where carol is a plain member", async () => {
 		await selectTenant(page, "Tenant B");
-		await expect(page.getByTestId("collections")).toHaveAttribute("data-tenant", "tenant-b");
-		await expect(page.getByTestId("collections-error")).toHaveText(refused);
-		await expect(page.getByTestId("rule-matrix")).toHaveCount(0);
+		await expect(page.getByTestId("tenant")).toHaveAttribute("data-tenant", "tenant-b");
+		await expect(page.getByTestId("not-admin")).toBeVisible();
 	});
 
 	await test.step("sign out leaves nothing behind", async () => {
 		await page.getByRole("button", { name: "Sign out" }).click();
 		await expect(page.getByTestId("sign-in")).toBeVisible();
-		await expect(page.locator("body")).not.toContainText(number);
 		await expect(page.locator("body")).not.toContainText(carol.uid);
 		await page.reload();
 		await expect(page.getByTestId("sign-in")).toBeVisible();
 	});
 });
 
-test("a member who is no admin gets the Workers' refusal on every admin screen", async ({ page }) => {
+test("a member who is no admin is told so", async ({ page }) => {
 	await signInAs(page, users.bob.email);
 	await selectTenant(page, "Tenant A");
 	await expect(page.getByTestId("not-admin")).toBeVisible();
-
-	await screen(page, "Collections");
-	await expect(page.getByTestId("collections-error")).toHaveText(refused);
-	await expect(page.getByRole("navigation", { name: "Collections" })).toHaveCount(0);
+	await expect(page.getByRole("link", { name: "Collections" })).toHaveCount(0);
 });

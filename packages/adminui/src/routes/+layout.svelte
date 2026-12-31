@@ -67,7 +67,6 @@ const login = (event: SubmitEvent) => {
 
 		<nav aria-label="Screens">
 			<a href={resolve("/")}>Overview</a>
-			<a href={resolve("/collections")}>Collections</a>
 		</nav>
 
 		{@render children()}

@@ -60,7 +60,7 @@ check "pnpm e2e:admin:global" 0 "2 passed"
 
 section "Each tenant Worker's /_admin journey (Playwright starts its own stack)"
 run pnpm e2e:admin:tenant
-check "pnpm e2e:admin:tenant" 0 "4 passed"
+check "pnpm e2e:admin:tenant" 0 "5 passed"
 # Frees anything Playwright's stack left on the ports before the next start.
 (cd "$ROOT" && pnpm dev:stack:stop >/dev/null 2>&1)
 

@@ -1,5 +1,6 @@
 <script lang="ts">
 import { adminApi, type Operator } from "./api.ts";
+import Collections from "./Collections.svelte";
 import Diagnostics from "./Diagnostics.svelte";
 import Secrets from "./Secrets.svelte";
 
@@ -16,7 +17,7 @@ type Toast = { id: number; message: string; kind: "info" | "success" | "error" }
 type Confirm = { title: string; message?: string; confirmLabel?: string; respond: (confirmed: boolean) => void };
 
 let operator = $state<Operator | null>(null);
-let page = $state<"diagnostics" | "secrets">("diagnostics");
+let page = $state<"diagnostics" | "secrets" | "collections">("diagnostics");
 let failure = $state<string | null>(null);
 let toasts = $state<Toast[]>([]);
 let confirming = $state<Confirm | null>(null);
@@ -90,10 +91,20 @@ const answer = (confirmed: boolean) => {
 			<button type="button" aria-pressed={page === "secrets"} onclick={() => (page = "secrets")} data-testid="page-secrets">
 				Secrets
 			</button>
+			<button
+				type="button"
+				aria-pressed={page === "collections"}
+				onclick={() => (page = "collections")}
+				data-testid="page-collections"
+			>
+				Collections
+			</button>
 		</nav>
 		{#key page}
 			{#if page === "secrets"}
 				<Secrets {api} role={operator.role} email={operator.email} />
+			{:else if page === "collections"}
+				<Collections {api} role={operator.role} email={operator.email} />
 			{:else}
 				<Diagnostics {api} role={operator.role} email={operator.email} />
 			{/if}

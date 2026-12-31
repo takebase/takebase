@@ -49,6 +49,7 @@ describe("the tenant /_admin pages", () => {
 		expect(description.entry).toMatch(/^assets\/index-[\w-]+\.js$/);
 		expect(description.actions.filter((action) => action.dangerous).map((action) => action.name)).toEqual([
 			"retryOutbox",
+			"deleteRecord",
 		]);
 		const file = await get(asOperator(), `/_admin/${description.entry}`);
 		expect(file.status).toBe(200);
