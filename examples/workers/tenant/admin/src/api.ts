@@ -1,4 +1,8 @@
 import type {
+	AdminCollectionList,
+	CollectionRecord,
+	FieldErrors,
+	ListEnvelope,
 	OutboxRetryRequest,
 	OutboxRetryResult,
 	Readiness,
@@ -14,10 +18,12 @@ import type {
 export type Operator = { email: string; role: "viewer" | "support" | "admin" };
 export type TenantReadiness = Readiness & { tenantId: string };
 
-// A refused or failed call: the Worker's message, and its HTTP status.
-export type AdminApiError = Error & { status: number };
+// A refused or failed call: the Worker's message, its HTTP status, and on a
+// 422 one message per field.
+export type AdminApiError = Error & { status: number; fields: FieldErrors };
 
-const apiError = (status: number, message: string): AdminApiError => Object.assign(new Error(message), { status });
+const apiError = (status: number, message: string, fields: FieldErrors = {}): AdminApiError =>
+	Object.assign(new Error(message), { status, fields });
 
 const call = async <T>(apiBase: string, path: string, init?: { method: string; body?: unknown }): Promise<T> => {
 	const response = await fetch(`${apiBase}${path}`, {
@@ -25,8 +31,11 @@ const call = async <T>(apiBase: string, path: string, init?: { method: string; b
 		headers: init?.body === undefined ? {} : { "content-type": "application/json" },
 		body: init?.body === undefined ? undefined : JSON.stringify(init.body),
 	});
-	const body = (await response.json().catch(() => null)) as { error?: { message?: string } } | null;
-	if (!response.ok) throw apiError(response.status, body?.error?.message ?? `Request failed (${response.status})`);
+	const body = (await response.json().catch(() => null)) as {
+		error?: { message?: string; fields?: FieldErrors };
+	} | null;
+	if (!response.ok)
+		throw apiError(response.status, body?.error?.message ?? `Request failed (${response.status})`, body?.error?.fields);
 	return body as T;
 };
 
@@ -37,7 +46,24 @@ export const adminApi = (apiBase: string) => ({
 	retryOutbox: (request: OutboxRetryRequest) =>
 		call<OutboxRetryResult>(apiBase, "api/outbox/retry", { method: "POST", body: request }),
 	secrets: () => call<TenantSecretsReport>(apiBase, "api/secrets"),
+	collections: async () => (await call<AdminCollectionList>(apiBase, "api/collections")).collections,
+	records: (collection: string, query: { page: number; perPage: number; sort: string }) => {
+		const search = new URLSearchParams({ page: String(query.page), perPage: String(query.perPage) });
+		if (query.sort) search.set("sort", query.sort);
+		return call<ListEnvelope<CollectionRecord>>(apiBase, `${recordsPath(collection)}?${search}`);
+	},
+	createRecord: (collection: string, data: Record<string, unknown>) =>
+		call<CollectionRecord>(apiBase, recordsPath(collection), { method: "POST", body: data }),
+	updateRecord: (collection: string, id: string, data: Record<string, unknown>) =>
+		call<CollectionRecord>(apiBase, `${recordsPath(collection)}/${encodeURIComponent(id)}`, {
+			method: "PATCH",
+			body: data,
+		}),
+	deleteRecord: (collection: string, id: string) =>
+		call<unknown>(apiBase, `${recordsPath(collection)}/${encodeURIComponent(id)}`, { method: "DELETE" }),
 });
+
+const recordsPath = (collection: string) => `api/collections/${encodeURIComponent(collection)}/records`;
 
 export type AdminApi = ReturnType<typeof adminApi>;
 

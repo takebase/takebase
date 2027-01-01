@@ -2,18 +2,17 @@ import {
 	AuthError,
 	authenticateTenantMember,
 	browserCors,
-	createCollectionRoutes,
 	createLogger,
 	createRealtimeRoutes,
 	rateLimit,
 	requestSizeLimit,
 } from "@takebase/core";
 import { type Context, Hono } from "hono";
-import { collections } from "./collections/index.ts";
 import { createContext } from "./context.ts";
 import { dispatch } from "./dispatch.ts";
 import { requestLocals, runInRequest, useContext } from "./request-store.ts";
 import { tenantAdministration } from "./routes/admin.ts";
+import { tenantCollections } from "./routes/collections.ts";
 import { healthRoutes } from "./routes/health.ts";
 import { operatorRoutes } from "./routes/operator.ts";
 
@@ -109,14 +108,5 @@ app.route("/", tenantAdministration);
 // operator's access comes from the door, never from a Firebase token.
 app.route("/_admin", operatorRoutes);
 
-app.route(
-	"/",
-	createCollectionRoutes({
-		registry: collections,
-		resolve: () => {
-			const { db, now } = useContext();
-			return { db, auth: requestLocals.get("auth") ?? null, now };
-		},
-		committed: dispatch,
-	}),
-);
+// The tenant's collections, under their own rules (routes/collections.ts).
+app.route("/", tenantCollections);

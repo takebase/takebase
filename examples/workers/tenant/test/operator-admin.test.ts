@@ -99,6 +99,51 @@ describe("the tenant /_admin door", () => {
 		expect((await call(asOperator("support"), "/_admin/api/nothing")).status).toBe(404);
 	});
 
+	it("lets a viewer read records but write none, and an admin write under the collection's rules", async () => {
+		const stamp = "2026-12-31T10:00:00.000Z";
+		const id = "0e0e0e0e-0000-4000-8000-000000000061";
+		await env.DB.prepare("delete from policies where id = ?").bind(id).run();
+		await env.DB.prepare(
+			"insert into policies (id, number, holder, status, created, updated) values (?, 'OP-1', 'Operator Holder', 'pending', ?, ?)",
+		)
+			.bind(id, stamp, stamp)
+			.run();
+		const records = "/_admin/api/collections/policies/records";
+		const patch = { method: "PATCH", body: JSON.stringify({ status: "active" }) };
+		const created = {
+			method: "POST",
+			body: JSON.stringify({ number: "OP-2", holder: "New Holder", status: "pending" }),
+		};
+
+		const list = await call(asOperator("viewer"), `${records}?perPage=20&sort=-created`);
+		expect(list.status).toBe(200);
+		expect(((await list.json()) as { items: { id: string }[] }).items.map((item) => item.id)).toContain(id);
+		expect((await call(asOperator("viewer"), `${records}/${id}`)).status).toBe(200);
+		for (const [path, init] of [
+			[`${records}/${id}`, patch],
+			[records, created],
+			[`${records}/${id}`, { method: "DELETE" }],
+		] as const) {
+			const refused = await call(asOperator("support"), path, init);
+			expect([refused.status, await code(refused)]).toEqual([403, "forbidden"]);
+		}
+
+		const info = vi.spyOn(console, "log");
+		const updated = await call(asOperator("admin"), `${records}/${id}`, patch);
+		expect(updated.status).toBe(200);
+		expect(((await updated.json()) as { status: string }).status).toBe("active");
+		// The policies rules still bind the operator: create needs `agent`, delete is denied.
+		expect((await call(asOperator("admin"), records, created)).status).toBe(403);
+		expect((await call(asOperator("admin"), `${records}/${id}`, { method: "DELETE" })).status).toBe(403);
+		const audit = info.mock.calls.map(([line]) => String(line)).filter((line) => line.includes("admin.action"));
+		expect(audit.some((line) => line.includes('"action":"PATCH"') && line.includes('"outcome":200'))).toBe(true);
+		info.mockRestore();
+		const row = await env.DB.prepare("select status from policies where id = ?").bind(id).first<{ status: string }>();
+		expect(row?.status).toBe("active");
+		expect((await call(asOperator("admin"), "/_admin/api/collections/nothing/records")).status).toBe(404);
+		await env.DB.prepare("delete from policies where id = ?").bind(id).run();
+	});
+
 	it("leaves tenant admins' Firebase access as it was", async () => {
 		const firebase = await call(asOperator("admin"), "/api/admin/diagnostics", {
 			headers: { authorization: "Bearer carol" },

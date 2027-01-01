@@ -1,27 +1,13 @@
 import { expect, type Page, test } from "@playwright/test";
-import { adminUrl, password, signIn, tenants, tenantUrl, users } from "../../ops/staging.ts";
+import { adminUrl, password, users } from "../../ops/staging.ts";
 
 // S-5-4-01 against deployed staging (pnpm staging:e2e, SEGU-222): the admin on
-// https://takebase-staging-admin.pages.dev, real Firebase Auth and RTDB, the
-// deployed Workers and remote D1. `probe` is tenant A's only admin; alice is an
-// agent there, not an admin. Staging data persists: the policy number is
-// unique, no list or count is assumed, and policies are never deleted (the
-// rules deny it). Before running after `ops/staging-firebase.ts check`, remove
-// probe's revocation timestamp, or its realtime grant is refused.
-
-const [tenantA] = tenants;
-const records = `${tenantUrl(tenantA)}/api/collections/policies/records`;
-const refused = "Only an admin of this tenant may do this";
-
-const api = async (token: string, method: string, url: string, body?: unknown) => {
-	const response = await fetch(url, {
-		method,
-		headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-		body: body === undefined ? undefined : JSON.stringify(body),
-	});
-	expect(response.ok, `${method} ${url}`).toBe(true);
-	return (await response.json()) as { id: string };
-};
+// https://takebase-staging-admin.pages.dev, real Firebase Auth and the deployed
+// Workers. `probe` is tenant A's only admin; alice is an agent there, not an
+// admin. Members, roles and invitations moved to the global Worker's /_admin
+// (Wave 8.3), and Diagnostics, Secrets and Collections to each tenant Worker's
+// (Waves 8.6 and 8.7); both are off on staging until their access mode (Wave
+// 11.4). What stays is signing in, picking a tenant and signing out.
 
 const signInAs = async (page: Page, name: "probe" | "alice") => {
 	await page.goto(adminUrl());
@@ -35,15 +21,7 @@ const signInAs = async (page: Page, name: "probe" | "alice") => {
 const selectTenantA = (page: Page) =>
 	page.getByTestId("tenants").getByRole("button").filter({ hasText: "Tenant A" }).click();
 
-const screen = (page: Page, name: string) =>
-	page.getByRole("navigation", { name: "Screens" }).getByRole("link", { name }).click();
-
-test("the staging admin administers tenant A, follows realtime and signs out", async ({ page }) => {
-	const alice = await signIn(users.alice.email, password("alice"));
-	const number = `ADM-${Date.now().toString(36).toUpperCase()}`;
-	const { id } = await api(alice.token, "POST", records, { number, holder: "Staging Admin", status: "pending" });
-	const row = page.getByTestId("records").locator(`tr[data-id="${id}"]`);
-
+test("the staging admin picks tenant A and signs out", async ({ page }) => {
 	await test.step("sign in and select tenant A", async () => {
 		await signInAs(page, "probe");
 		await selectTenantA(page);
@@ -51,35 +29,8 @@ test("the staging admin administers tenant A, follows realtime and signs out", a
 		await expect(page.getByTestId("not-admin")).toHaveCount(0);
 	});
 
-	// Members, roles and invitations moved to the global Worker's /_admin
-	// (Wave 8.3), which is off on staging until its access mode (Wave 11.4).
-	await test.step("the rule matrix", async () => {
-		await screen(page, "Collections");
-		const policies = page.getByTestId("rule-matrix").locator('tr[data-collection="policies"]');
-		await expect(policies.locator('td[data-operation="delete"]')).toHaveText("deny");
-	});
-
-	await test.step("update a policy, then another user's change arrives through realtime", async () => {
-		await page.getByTestId("collections").getByRole("button", { name: "policies" }).click();
-		await expect(page.getByTestId("realtime")).toHaveAttribute("data-live", "true");
-		await row.getByRole("button", { name: "Edit" }).click();
-		await page.getByTestId("record-form").getByLabel("status").fill("active");
-		await page.getByTestId("record-form").getByRole("button", { name: "Save" }).click();
-		await expect(row).toContainText("active");
-		await api(alice.token, "PATCH", `${records}/${id}`, { status: "cancelled" });
-		await expect(row).toContainText("cancelled");
-	});
-
-	await test.step("the delete rule refuses even an admin", async () => {
-		await row.getByRole("button", { name: "Delete" }).click();
-		await expect(page.getByTestId("collections-error")).toBeVisible();
-		await expect(row).toBeVisible();
-	});
-
-	// Readiness and the outbox moved to each tenant Worker's /_admin (Wave 8.6),
-	// which is off on staging until its access mode (Wave 11.4).
-	await test.step("a deep link reloads through the SPA fallback", async () => {
-		const response = await page.goto(`${adminUrl()}/collections`);
+	await test.step("a reload goes through the SPA fallback", async () => {
+		const response = await page.goto(adminUrl());
 		expect(response?.status()).toBe(200);
 		await expect(page.getByTestId("user")).toHaveText(users.probe.email);
 		// The selected tenant lives in memory only, so the screen asks again.
@@ -89,17 +40,13 @@ test("the staging admin administers tenant A, follows realtime and signs out", a
 	await test.step("sign out leaves nothing behind", async () => {
 		await page.getByRole("button", { name: "Sign out" }).click();
 		await expect(page.getByTestId("sign-in")).toBeVisible();
-		await expect(page.locator("body")).not.toContainText(number);
 		await page.reload();
 		await expect(page.getByTestId("sign-in")).toBeVisible();
 	});
 });
 
-test("an agent who is no admin gets the staging Workers' refusal on every admin screen", async ({ page }) => {
+test("an agent who is no admin is told so", async ({ page }) => {
 	await signInAs(page, "alice");
 	await selectTenantA(page);
 	await expect(page.getByTestId("not-admin")).toBeVisible();
-
-	await screen(page, "Collections");
-	await expect(page.getByTestId("collections-error")).toHaveText(refused);
 });

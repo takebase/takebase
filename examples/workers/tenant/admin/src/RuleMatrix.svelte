@@ -1,7 +1,7 @@
 <script lang="ts">
-import type { AdminCollection, CollectionOperation } from "@takebase/sdk";
+import type { AdminCollection, CollectionOperation } from "@takebase/contracts";
 
-// Read-only: which rule each collection applies to each operation, as the
+// Read-only: which rule each collection applies to each operation, as this
 // tenant Worker declares it. Rules change in code, never here.
 let { list }: { list: AdminCollection[] } = $props();
 
