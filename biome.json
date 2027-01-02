@@ -7,7 +7,15 @@
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": ["**", "!**/*.md", "!**/worker-configuration.d.ts", "!pnpm-lock.yaml", "!opencode.jsonc", "!.agents"]
+		"includes": [
+			"**",
+			"!**/*.md",
+			"!**/worker-configuration.d.ts",
+			"!pnpm-lock.yaml",
+			"!opencode.jsonc",
+			"!.agents",
+			"!docs/code-maps"
+		]
 	},
 	"formatter": {
 		"enabled": true,
