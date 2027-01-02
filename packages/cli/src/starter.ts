@@ -124,13 +124,13 @@ export const writeStarter = (options: StarterOptions): StarterResult => {
 		destination: checkDestination(target, outputPath(file)),
 	}));
 
-	for (const { source, destination } of plan) {
+	for (const { source, file, destination } of plan) {
 		mkdirSync(join(destination, ".."), { recursive: true });
-		// The framework packages are pinned to this CLI's own version.
-		writeFileSync(
-			destination,
-			readFileSync(source, "utf8").replaceAll("{{name}}", name).replaceAll("{{version}}", version),
-		);
+		// The framework packages are pinned to this CLI's own version. The prebuilt
+		// /_admin pages (workers/*/public/) are copied as they are.
+		const built = file.split(sep).includes("public");
+		const text = readFileSync(source, "utf8");
+		writeFileSync(destination, built ? text : text.replaceAll("{{name}}", name).replaceAll("{{version}}", version));
 	}
 	return { target, name, files: plan.map(({ file }) => file) };
 };

@@ -1,7 +1,7 @@
 import { parseCommandArgs } from "../args.ts";
 import { CliError, type CliIo } from "../errors.ts";
 import { loadProjectConfig, resolveEnvironment } from "../project-config.ts";
-import { adminEndpoint, appEndpoint, type Endpoint, globalEndpoint, tenantEndpoint } from "../services/endpoints.ts";
+import { appEndpoint, type Endpoint, globalEndpoint, tenantEndpoint } from "../services/endpoints.ts";
 
 // Liveness (`/health`) and dependency readiness (`/health/ready`) of every
 // Worker in one environment, plus whether the app answers. Read-only: plain
@@ -95,8 +95,8 @@ export const healthCommand = async (args: string[], io: CliIo) => {
 			checks,
 		);
 	}
-	for (const app of [appEndpoint(project, environment), adminEndpoint(project, environment)]) {
-		if (app === undefined) continue;
+	{
+		const app = appEndpoint(project, environment);
 		const answer = await get(app.url);
 		if (answer.status > 0 && answer.status < 400) line("ok", app.label, `HTTP ${answer.status} ${app.url}`);
 		else line("fail", app.label, "error" in answer ? `${answer.error} (${app.url})` : `HTTP ${answer.status}`);

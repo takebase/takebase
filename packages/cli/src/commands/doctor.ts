@@ -11,7 +11,6 @@ import {
 import { readSecretsFile } from "../secrets-file.ts";
 import {
 	cloudflareEnv,
-	pagesUrl,
 	queryD1,
 	remotePendingMigrations,
 	type WorkerEnvironment,
@@ -154,16 +153,11 @@ const checkLocalDatabases = (report: Report, label: string, worker: WorkerEnviro
 	}
 };
 
-// The browser origins a remote Worker must allow: the app and, when there is
-// one, the admin on Cloudflare Pages.
+// The browser origins a remote Worker must allow: the app (each Worker's own
+// /_admin pages are same-origin).
 const browserOrigins = (project: ProjectConfig, environment: EnvironmentConfig) => {
 	const app = workerEnvironment(project.workers.app, environment.appEnv);
-	return [
-		...(app ? [{ label: "the app", origin: workerUrl(environment, app.workerName) }] : []),
-		...(project.workers.admin !== undefined && environment.adminProject !== undefined
-			? [{ label: "the admin", origin: pagesUrl(environment.adminProject) }]
-			: []),
-	];
+	return app ? [{ label: "the app", origin: workerUrl(environment, app.workerName) }] : [];
 };
 
 const checkCors = (
@@ -207,11 +201,6 @@ const checkConfiguration = (report: Report, project: ProjectConfig, environment:
 	if (app && environment.remote) {
 		report.expect(app.workerName.startsWith(environment.namePrefix ?? ""), "app Worker name", app.workerName);
 	}
-	if (project.workers.admin !== undefined && environment.remote) {
-		const name = environment.adminProject ?? "";
-		report.expect(name.startsWith(environment.namePrefix ?? ""), "admin Pages project", name || "missing");
-	}
-
 	const seen = new Map<string, string>();
 	for (const tenant of environment.tenants) {
 		const label = `tenant ${tenant.id}`;

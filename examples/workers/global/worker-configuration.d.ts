@@ -9,7 +9,7 @@ interface __BaseEnv_CloudflareBindings {
 	FIREBASE_PROJECT_ID: "takebase-eb6e3" | "demo-takebase";
 	ADMIN_STANDALONE: "off";
 	ADMIN_AREA: "takebase-staging" | "takebase-prod" | "takebase-local";
-	CORS_ORIGINS?: "https://takebase-staging-app.info8841.workers.dev,https://takebase-staging-admin.pages.dev" | "https://takebase-prod-app.info8841.workers.dev,https://takebase-prod-admin.pages.dev";
+	CORS_ORIGINS?: "https://takebase-staging-app.info8841.workers.dev" | "https://takebase-prod-app.info8841.workers.dev";
 	ADMIN_DEV_EMAIL?: "";
 	ADMIN_DEV_ROLE?: "";
 }
@@ -25,7 +25,7 @@ declare namespace Cloudflare {
 		FIREBASE_PROJECT_ID: "takebase-eb6e3";
 		ADMIN_STANDALONE: "off";
 		ADMIN_AREA: "takebase-staging";
-		CORS_ORIGINS: "https://takebase-staging-app.info8841.workers.dev,https://takebase-staging-admin.pages.dev";
+		CORS_ORIGINS: "https://takebase-staging-app.info8841.workers.dev";
 	}
 	interface ProductionEnv {
 		BACKUPS: R2Bucket;
@@ -35,7 +35,7 @@ declare namespace Cloudflare {
 		FIREBASE_PROJECT_ID: "takebase-eb6e3";
 		ADMIN_STANDALONE: "off";
 		ADMIN_AREA: "takebase-prod";
-		CORS_ORIGINS: "https://takebase-prod-app.info8841.workers.dev,https://takebase-prod-admin.pages.dev";
+		CORS_ORIGINS: "https://takebase-prod-app.info8841.workers.dev";
 	}
 	interface Env extends __BaseEnv_CloudflareBindings {}
 }

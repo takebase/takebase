@@ -17,7 +17,7 @@ check "fixture users and roles are ready" 0 "ready   outsider"
 run pnpm production:journey
 check "protected CRUD, realtime and refusals" 0 "All production journey checks passed"
 run pnpm production:e2e
-check "browser journey in the app and the admin" 0 "3 passed"
+check "browser journey in the app" 0 "2 passed"
 # Always last, so a failed step above still leaves no smoke records.
 run pnpm production:cleanup
 check "smoke records removed" 0 "smoke records left on prod-smoke: 0"

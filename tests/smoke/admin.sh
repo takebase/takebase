@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# Local acceptance smoke of the SEGU-222 admin (Wave 5-4): static checks
-# (including the admin's svelte-check and its static build to public/), the
-# S-5-4-01 journey in a browser (pnpm e2e:admin), the global Worker's /_admin
-# journey (pnpm e2e:admin:global, Waves 8.3 and 8.4: Access and Backups), each
-# tenant Worker's /_admin journey (pnpm e2e:admin:tenant, Wave 8.6: Diagnostics
-# and Secrets), and the stack's health with the admin served on :5174, the
-# global /_admin page on :8787, and each tenant Worker's /_admin page and
-# operator API (Waves 8.5 and 8.6) answering for its own tenant only. The
-# security details live in the automated tests.
+# Local acceptance smoke of the Workers' /_admin (Milestone 8; the Pages admin
+# on :5174 was retired in TAKE-55): static checks, the global Worker's /_admin
+# journey (pnpm e2e:admin:global: Access and Backups), each tenant Worker's
+# /_admin journey (pnpm e2e:admin:tenant: Diagnostics, Secrets and
+# Collections), and the stack's health with the global /_admin page on :8787
+# and each tenant Worker's /_admin page and operator API answering for its own
+# tenant only. The security details live in the automated tests.
 #
 #   pnpm smoke:admin            static checks, the journey, then the local stack
 #   pnpm smoke:admin --quick    skip lint, typecheck and pnpm test
@@ -34,8 +32,6 @@ if [ "${1:-}" != "--quick" ]; then
 	check "pnpm typecheck" 0
 	run pnpm test
 	check "pnpm test" 0
-	run pnpm --filter @takebase/adminui build
-	check "admin static build" 0 'Wrote site to "../../public"'
 fi
 
 section "Local data keys"
@@ -48,10 +44,6 @@ for tenant in tenant-a tenant-b; do
 		check "takebase secrets init $tenant" 0 "the key is never printed"
 	fi
 done
-
-section "S-5-4-01 journey (Playwright starts its own stack)"
-run pnpm e2e:admin
-check "pnpm e2e:admin" 0 "2 passed"
 
 section "The global Worker's /_admin journey (Playwright starts its own stack)"
 run pnpm e2e:admin:global
@@ -68,7 +60,7 @@ start_stack
 
 section "Health"
 run $CLI health
-check "takebase health" 0 "All Workers are live and ready." "admin: HTTP 200"
+check "takebase health" 0 "All Workers are live and ready."
 
 section "The global Worker's /_admin door (dev mode, local operator)"
 run curl -fsS http://localhost:8787/_admin/me

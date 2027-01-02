@@ -26,7 +26,6 @@
 		"example:init": "node ops/example-project.ts init",
 		"demo:m8": "bash demo/m8.sh",
 		"test:e2e": "playwright test",
-		"e2e:admin": "playwright test tests/e2e/admin-core.spec.ts",
 		"e2e:starter": "playwright test --config playwright.starter.config.ts",
 		"e2e:admin:global": "playwright test tests/e2e/global-admin.spec.ts",
 		"e2e:admin:tenant": "playwright test tests/e2e/tenant-admin.spec.ts",

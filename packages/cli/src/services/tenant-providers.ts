@@ -6,7 +6,7 @@ import { CliError } from "../errors.ts";
 import { insertJsoncProperty } from "../jsonc.ts";
 import { dispatcherEmail, type EnvironmentConfig, type ProjectConfig, type TenantConfig } from "../project-config.ts";
 import { localDatabaseArgs, outputTail, resolveTarget, runTool } from "../worker-target.ts";
-import { pagesUrl, queryD1, readWranglerFile, workerEnvironment, workerUrl } from "./environment.ts";
+import { queryD1, readWranglerFile, workerEnvironment, workerUrl } from "./environment.ts";
 import { applyMigrations, readHistory } from "./migration-service.ts";
 import {
 	type BindingAdditions,
@@ -95,13 +95,8 @@ export const tenantPlan = async (
 			vars: {
 				TENANT_ID: tenant.id,
 				FIREBASE_DATABASE_URL: `https://${name}.firebaseio.com`,
-				// The app and, when there is one, the admin on Cloudflare Pages.
-				CORS_ORIGINS: [
-					workerUrl(environment, app.workerName),
-					...(project.workers.admin !== undefined && environment.adminProject !== undefined
-						? [pagesUrl(environment.adminProject)]
-						: []),
-				].join(","),
+				// The app; the Worker's own /_admin pages are same-origin.
+				CORS_ORIGINS: workerUrl(environment, app.workerName),
 				TAKEBASE_ENV: environment.name,
 				DATA_KEY_VERSION: dataKeyVersion,
 				// The /_admin door is off; the admin area is named like the Worker.

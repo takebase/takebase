@@ -15,7 +15,7 @@ interface __BaseEnv_CloudflareBindings {
 	ADMIN_STANDALONE: "off";
 	ADMIN_AREA: "takebase-local-tenant-a" | "takebase-local-tenant-b" | "takebase-staging-tenant-a" | "takebase-staging-tenant-b" | "takebase-prod-prod-smoke" | "takebase-local-local";
 	GLOBAL: Service /* entrypoint MembershipEntrypoint from takebase-example-global */ | Service /* entrypoint MembershipEntrypoint from takebase-staging-global */ | Service /* entrypoint MembershipEntrypoint from takebase-prod-global */;
-	CORS_ORIGINS?: "https://takebase-staging-app.info8841.workers.dev,https://takebase-staging-admin.pages.dev" | "https://takebase-prod-app.info8841.workers.dev,https://takebase-prod-admin.pages.dev";
+	CORS_ORIGINS?: "https://takebase-staging-app.info8841.workers.dev" | "https://takebase-prod-app.info8841.workers.dev";
 }
 declare namespace Cloudflare {
 	interface GlobalProps {
@@ -58,7 +58,7 @@ declare namespace Cloudflare {
 		ASSETS: Fetcher;
 		TENANT_ID: "tenant-a";
 		FIREBASE_DATABASE_URL: "https://takebase-staging-tenant-a.firebaseio.com";
-		CORS_ORIGINS: "https://takebase-staging-app.info8841.workers.dev,https://takebase-staging-admin.pages.dev";
+		CORS_ORIGINS: "https://takebase-staging-app.info8841.workers.dev";
 		TAKEBASE_ENV: "staging";
 		DATA_KEY_VERSION: "2";
 		ADMIN_STANDALONE: "off";
@@ -72,7 +72,7 @@ declare namespace Cloudflare {
 		ASSETS: Fetcher;
 		TENANT_ID: "tenant-b";
 		FIREBASE_DATABASE_URL: "https://takebase-staging-tenant-b.firebaseio.com";
-		CORS_ORIGINS: "https://takebase-staging-app.info8841.workers.dev,https://takebase-staging-admin.pages.dev";
+		CORS_ORIGINS: "https://takebase-staging-app.info8841.workers.dev";
 		TAKEBASE_ENV: "staging";
 		DATA_KEY_VERSION: "2";
 		ADMIN_STANDALONE: "off";
@@ -86,7 +86,7 @@ declare namespace Cloudflare {
 		ASSETS: Fetcher;
 		TENANT_ID: "prod-smoke";
 		FIREBASE_DATABASE_URL: "https://takebase-prod-prod-smoke.firebaseio.com";
-		CORS_ORIGINS: "https://takebase-prod-app.info8841.workers.dev,https://takebase-prod-admin.pages.dev";
+		CORS_ORIGINS: "https://takebase-prod-app.info8841.workers.dev";
 		TAKEBASE_ENV: "production";
 		DATA_KEY_VERSION: "1";
 		ADMIN_STANDALONE: "off";

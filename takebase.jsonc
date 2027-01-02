@@ -7,9 +7,8 @@
 	"workers": {
 		"global": "examples/workers/global",
 		"tenant": "examples/workers/tenant",
-		"app": "examples/sveltekit",
-		// The static admin (SEGU-222), built to public/ for Cloudflare Pages.
-		"admin": "packages/adminui"
+		// Each Worker serves its own admin at /_admin (TAKE-55 retired the Pages admin).
+		"app": "examples/sveltekit"
 	},
 	"environments": {
 		// Emulators and local D1 only (`takebase dev`, which `pnpm dev:stack` runs).
@@ -29,10 +28,9 @@
 			// the global Worker's git-ignored .wrangler/state, where its BACKUPS binding
 			// reads it (SEGU-227).
 			"backupBucket": "takebase-local-backups",
-			// `takebase dev` serves the global Worker, the app and the admin here, each tenant on its own port.
+			// `takebase dev` serves the global Worker and the app here, each tenant on its own port.
 			"globalPort": 8787,
 			"appPort": 5173,
-			"adminPort": 5174,
 			"tenants": {
 				"tenant-a": { "name": "Tenant A", "env": "tenant-a", "port": 8788 },
 				"tenant-b": { "name": "Tenant B", "env": "tenant-b", "port": 8789 }
@@ -47,8 +45,6 @@
 			"workersSubdomain": "info8841",
 			"globalEnv": "staging",
 			"appEnv": "staging",
-			// The admin's Cloudflare Pages project (https://takebase-staging-admin.pages.dev).
-			"adminProject": "takebase-staging-admin",
 			"secretsFile": "ops/.staging.env",
 			// The simulated escrow for the staging data keys (SEGU-224), untracked.
 			"escrowDir": "ops/.staging/escrow",
@@ -72,7 +68,6 @@
 			"workersSubdomain": "info8841",
 			"globalEnv": "production",
 			"appEnv": "production",
-			"adminProject": "takebase-prod-admin",
 			"secretsFile": "ops/.production.env",
 			"backupBucket": "takebase-prod-backups",
 			// Staging uses the default namespace in this same account.

@@ -199,7 +199,6 @@ describe("package boundaries", () => {
 		expect(license).toMatch(/^MIT License\n\nCopyright \(c\) \d{4} Segutrends\n/);
 		const workspace = [
 			".",
-			"packages/adminui",
 			"examples/sveltekit",
 			"examples/native-spike",
 			"examples/workers/global",
@@ -252,24 +251,11 @@ describe("package boundaries", () => {
 	});
 
 	it("only server packages may depend on Drizzle", () => {
-		for (const dir of [
-			"packages/contracts",
-			"packages/sdk",
-			"packages/cli",
-			"examples/sveltekit",
-			"packages/adminui",
-		]) {
+		for (const dir of ["packages/contracts", "packages/sdk", "packages/cli", "examples/sveltekit"]) {
 			expect(
 				dependencyNames(dir).filter((name) => name.startsWith("drizzle")),
 				dir,
 			).toEqual([]);
 		}
-	});
-
-	it("the admin reaches Takebase only through the public SDK (SEGU-222)", () => {
-		expect(dependencyNames("packages/adminui").filter((name) => name.startsWith("@takebase/"))).toEqual([
-			"@takebase/adapter-firebase",
-			"@takebase/sdk",
-		]);
 	});
 });
