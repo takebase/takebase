@@ -1,6 +1,6 @@
 import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { CliError } from "../errors.ts";
 import { version } from "../help.ts";
 import type { EnvironmentConfig, ProjectConfig, TenantConfig } from "../project-config.ts";
@@ -296,6 +296,8 @@ const configPart = (project: ProjectConfig, environment: EnvironmentConfig): Cap
 			tenants: environment.tenants.map(({ id, name, env }) => ({ id, name, env })),
 		},
 		workers: {
+			// Relative to the project root, so a restore review can name the local target.
+			tenantDir: relative(project.root, project.workers.tenant).split(sep).join("/"),
 			global: describeWorker(global),
 			tenants: Object.fromEntries(tenants.map(({ tenant, config }) => [tenant.id, describeWorker(config)])),
 		},

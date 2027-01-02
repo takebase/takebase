@@ -87,7 +87,7 @@ $effect(() => {
 					<dt>Tenant</dt>
 					<dd data-testid="rotation-tenant">{current.tenantId}</dd>
 					<dt>Environment</dt>
-					<dd data-testid="rotation-env">{current.environment ?? "local"}</dd>
+					<dd data-testid="rotation-env">{current.environment ?? "unknown: this Worker does not set TAKEBASE_ENV"}</dd>
 					<dt>Effect</dt>
 					<dd>
 						A new key replaces version {current.activeKeyVersion ?? "none"}, every secret is re-encrypted and verified,

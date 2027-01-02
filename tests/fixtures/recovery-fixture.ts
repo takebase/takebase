@@ -75,7 +75,10 @@ export const writeFixtureBackup = async (created: Date, migrations: string[], ke
 						namePrefix: null,
 						tenants: [{ id: "tenant-a" }, { id: "tenant-b" }],
 					},
-					workers: { tenants: { "tenant-a": { vars: { TENANT_ID: "tenant-a" } } } },
+					workers: {
+						tenantDir: "examples/workers/tenant",
+						tenants: { "tenant-a": { vars: { TENANT_ID: "tenant-a" } } },
+					},
 				}),
 			),
 		},
