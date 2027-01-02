@@ -22,6 +22,13 @@ pnpm dev:stop    # frees the ports if anything keeps one after Ctrl-C
 Sign in as `demo@example.test` with the password `local-only-password`. Everything runs on
 emulators and local D1; no Firebase or Cloudflare account is used.
 
+Each Worker has its own operator admin: http://localhost:8787/_admin/ (tenants, access and
+backups) and http://localhost:8788/_admin/ (the demo tenant's diagnostics, secrets and
+records). `pnpm dev` opens it for a local operator only; to try a smaller role, run
+`TAKEBASE_ADMIN_ROLE=viewer pnpm dev`. The `ADMIN_STANDALONE` var stays `off` in
+`wrangler.jsonc`, so a deployed Worker keeps the door closed. The pages in
+`workers/*/public/_admin` are prebuilt by the Takebase CLI.
+
 ## Where things are
 
 | Path | What it is |

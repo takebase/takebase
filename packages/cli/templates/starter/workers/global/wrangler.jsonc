@@ -29,6 +29,14 @@
 	],
 	"r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "{{name}}-local-backups" }],
 	"ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "728228", "simple": { "limit": 60, "period": 60 } }],
+	// The /_admin pages, prebuilt by the Takebase CLI into public/_admin. The Worker
+	// runs first on /_admin, so no admin file is served before the door, and on its
+	// own API and health routes; public/ holds nothing else.
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS",
+		"run_worker_first": ["/_admin", "/_admin/*", "/api/*", "/health", "/health/*"]
+	},
 	"observability": {
 		"enabled": true
 	}

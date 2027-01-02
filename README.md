@@ -141,14 +141,13 @@ One production environment is deployed, and it holds one synthetic tenant, `prod
 | Global Worker | https://takebase-prod-global.info8841.workers.dev |
 | Tenant `prod-smoke` | https://takebase-prod-prod-smoke.info8841.workers.dev |
 | App | https://takebase-prod-app.info8841.workers.dev |
-| Admin | https://takebase-prod-admin.pages.dev |
 
 It shares the staging Cloudflare account and Firebase project (`takebase-eb6e3`), kept apart by the `takebase-prod-` name prefix. Firebase Auth users are therefore shared with staging; roles are not.
 
 ```sh
 pnpm production:check         # doctor: configuration, secrets file, resources, migrations
 pnpm production:deploy:plan   # what a deploy would do; changes nothing
-pnpm production:deploy        # migrations, Workers, app and admin, each health-checked
+pnpm production:deploy        # migrations, Workers and app, each health-checked
 pnpm production:health
 pnpm smoke:production         # health, API journey, browser journey, then removes its records
 ```
@@ -174,7 +173,7 @@ To roll a Worker back, from its directory with `CLOUDFLARE_ACCOUNT_ID` set: `wra
 - **The tenant's data key has no recoverable copy.** It exists only as a secret on the tenant Worker: there is no keys-file line and no escrow. If the Worker's secret is lost, anything encrypted with it is lost. Today that is only the key-check canary. Decide key recovery again before any real tenant.
 - **A tenant restore leaves secrets out.** It needs `--without-secrets` because the key cannot open the backup's ciphertext outside the Worker. The restored tenant starts with no secrets and needs a new data key.
 - **A restore proves the copy, not a cutover.** Restores were proved in isolated databases, which were then deleted. Moving live traffic to a restored database has not been exercised.
-- **Not exercised in production:** `wrangler d1 time-travel restore` and a rollback of the admin on Pages. Wrangler offers no Pages rollback command, so that one goes through the Cloudflare dashboard.
+- **Not exercised in production:** `wrangler d1 time-travel restore`.
 - Smoke records are removed, but their delivery metadata stays in the tenant's outbox.
 
 ## CLI
@@ -383,7 +382,9 @@ Collections can declare Laravel-style model event hooks (`creating`, `updating`,
 
 ### Secrets and backups in the admin
 
-A tenant's admins see, for that tenant only, in the admin's **Secrets** and **Backups** pages:
+Each Worker serves its own operator admin at `/_admin/`: the global Worker's Access and Backups pages, and each tenant Worker's Diagnostics, Secrets and Collections pages. `takebase dev` opens that door locally as `operator@example.test` (set `TAKEBASE_ADMIN_ROLE=viewer` or `support` to try a smaller role); committed config keeps it `off`. Generated projects get the built pages from the CLI. The separate admin app on Cloudflare Pages was retired in TAKE-55, and no deploy creates or updates it.
+
+An operator sees, for one tenant at a time, in the **Secrets** and **Backups** pages:
 
 - whether the installed key opens the stored secrets, which key versions exist, and each secret's metadata. Never a value, an envelope or a key;
 - the backups that hold the tenant, from their manifests, and a check of the manifest and the tenant's objects by size and SHA-256. It does not replay the SQL export: `takebase backup verify` does;

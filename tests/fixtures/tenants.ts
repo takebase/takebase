@@ -9,7 +9,6 @@ export const password = "local-only-password";
 export const authEmulator = "http://127.0.0.1:9099";
 export const databaseEmulator = "http://127.0.0.1:9000";
 export const appOrigin = "http://localhost:5173";
-export const adminOrigin = "http://localhost:5174";
 export const globalPort = 8787;
 
 export const tenants = [

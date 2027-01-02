@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { loadProjectConfig, resolveEnvironment } from "../packages/cli/src/project-config.ts";
 import { readSecretsFile } from "../packages/cli/src/secrets-file.ts";
-import { pagesUrl, workerUrl } from "../packages/cli/src/services/environment.ts";
+import { workerUrl } from "../packages/cli/src/services/environment.ts";
 
 // The production smoke's targets and fixture users (SEGU-231), all synthetic.
 // Each user's password is only in its untracked ops/.production/<name>.password
@@ -18,7 +18,6 @@ export const tenant = firstTenant;
 export const globalUrl = workerUrl(environment, "takebase-prod-global");
 export const tenantUrl = workerUrl(environment, `takebase-prod-${tenant.id}`);
 export const appUrl = workerUrl(environment, "takebase-prod-app");
-export const adminUrl = pagesUrl("takebase-prod-admin");
 export const databaseUrl = `https://takebase-prod-${tenant.id}.firebaseio.com`;
 
 export const users = {

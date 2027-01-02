@@ -21,7 +21,8 @@
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
 		"typecheck": "tsc --noEmit",
-		"prepack": "rm -rf dist && tsc -p tsconfig.build.json"
+		"prepack": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/build-admin-pages.ts",
+		"build:admin-pages": "node scripts/build-admin-pages.ts"
 	},
 	"devDependencies": {
 		"@takebase/contracts": "workspace:*",

@@ -35,8 +35,8 @@ node_modules/
 # Local tenant data keys (`takebase secrets init --env local`)
 /ops/.local.env
 
-# The admin build (packages/adminui), deployed to Cloudflare Pages
-/public/
+# The starter's prebuilt /_admin pages (packages/cli build:admin-pages, run by prepack)
+/packages/cli/templates/starter/workers/*/public/
 # Key rotation progress (`takebase secrets rotate`): versions, counts and times only
 /ops/.rotation/
 # The simulated local key escrow (`escrowDir` in takebase.jsonc)

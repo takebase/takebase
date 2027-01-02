@@ -157,9 +157,8 @@ const stack = async (
 	}
 
 	const appOrigin = `http://localhost:${environment.appPort}`;
-	const adminOrigin = project.workers.admin === undefined ? undefined : `http://localhost:${environment.adminPort}`;
-	// The browser apps the Workers answer: the app, and the admin when there is one.
-	const browserOrigins = [appOrigin, ...(adminOrigin === undefined ? [] : [adminOrigin])].join(",");
+	// The browser app the Workers answer; their own /_admin pages are same-origin.
+	const browserOrigins = appOrigin;
 	const children: ChildProcess[] = [];
 	let stopping = false;
 	let stopped: (code: number) => void = () => {};
@@ -260,15 +259,11 @@ const stack = async (
 		await Promise.all(environment.tenants.map(({ port }) => ready(`http://localhost:${port}/health`)));
 		// The apps start last, so once they answer the whole stack is up.
 		run("app", project.workers.app, "vite", ["dev", "--port", String(environment.appPort), "--strictPort"]);
-		if (project.workers.admin !== undefined) {
-			run("admin", project.workers.admin, "vite", ["dev", "--port", String(environment.adminPort), "--strictPort"]);
-		}
-		await Promise.all([appOrigin, ...(adminOrigin === undefined ? [] : [adminOrigin])].map((origin) => ready(origin)));
+		await ready(appOrigin);
 		io.stdout(
 			`\nTakebase local stack is up (emulators only; nothing reaches Firebase or Cloudflare).\n` +
 				`  App:      ${appOrigin}\n` +
-				(adminOrigin === undefined ? "" : `  Admin:    ${adminOrigin}\n`) +
-				`  Global:   http://localhost:${environment.globalPort}\n` +
+				`  Global:   http://localhost:${environment.globalPort} (admin: /_admin/)\n` +
 				`  Tenants:  ${environment.tenants.map(({ id, port }) => `${id} http://localhost:${port}`).join(", ")}\n` +
 				"Press Ctrl-C to stop.\n",
 		);
@@ -288,7 +283,7 @@ const stack = async (
 // logging defaults).
 const stackPorts = (project: ProjectConfig, environment: EnvironmentConfig) => {
 	const ports = new Set<number>([4400, 4500]);
-	const apps = [environment.globalPort, environment.appPort, environment.adminPort];
+	const apps = [environment.globalPort, environment.appPort];
 	for (const port of [...apps, ...environment.tenants.map((t) => t.port)]) {
 		if (port !== undefined) ports.add(port);
 	}

@@ -63,7 +63,7 @@ init_example() {
     [ -f "$example/takebase.jsonc" ] && [ -x "$example/node_modules/.bin/takebase" ]
 }
 start_example() { # pnpm dev in the background, then wait up to 300 s for pnpm health to pass
-  (cd "$example" && pnpm dev >"$log/dev.log" 2>&1 &)
+  (cd "$example" && pnpm dev >"$log/dev${TAKEBASE_ADMIN_ROLE:+-$TAKEBASE_ADMIN_ROLE}.log" 2>&1 &)
   started=1
   local waited=0
   until (cd "$example" && pnpm health) >"$log/health.log" 2>&1; do
@@ -81,6 +81,14 @@ first_tenant_backups() { # the first tenant /_admin lists answers with its backu
   id="$(curl -fsS "$BASE_URL/_admin/api/tenants" | sed -nE 's/^\{"tenants":\[\{"id":"([^"]+)".*/\1/p')"
   [ -n "$id" ] && has '"backups":[' curl -fsS "$BASE_URL/_admin/api/tenants/$id/backups"
 }
+start_as_viewer() { # the same example, its /_admin operator now a viewer
+  TAKEBASE_ADMIN_ROLE=viewer start_example
+}
+status_is() { # status_is <code> <curl args...>: exit 0 when the HTTP status is <code>
+  local want="$1"; shift
+  [ "$(curl -sS -o /dev/null -w '%{http_code}' "$@")" = "$want" ]
+}
+TENANT_URL="${TENANT_URL:-http://localhost:8788}" # the starter's demo tenant
 trap '[ "$started" = 1 ] && stop_example' EXIT
 
 # Wave 8.1: a clean project, generated from this checkout, starts and stops.
@@ -89,12 +97,20 @@ step "pnpm example:reset leaves an empty projects/example" reset_example
 step "pnpm example:init generates and installs a Takebase project" init_example
 step "pnpm dev in the example starts and pnpm health passes" start_example
 # Waves 8.2 and 8.3: the global Worker's own /_admin answers the local operator and lists every tenant.
-# (The pages themselves reach generated projects in Wave 8.6; pnpm smoke:admin opens them on this repository's stack.)
 step "/_admin/me answers the local operator" has '"email":"operator@example.test"' curl -fsS "$BASE_URL/_admin/me"
 step "/_admin/api/tenants lists the example's tenants" has '"tenants":[{' curl -fsS "$BASE_URL/_admin/api/tenants"
 # Wave 8.4: the operator API lists a tenant's backups (the Backups page's first call).
 step "/_admin/api/tenants/<first tenant>/backups answers" first_tenant_backups
+# Wave 8.8: generated projects ship both Workers' built /_admin pages (no separate admin app).
+step "/_admin/ opens the global Worker's admin page" has '<div id="admin">' curl -fsS "$BASE_URL/_admin/"
+step "/_admin/ opens the demo tenant Worker's admin page" has '<div id="admin">' curl -fsS "$TENANT_URL/_admin/"
 step "pnpm dev:stop in the example frees the ports" stop_example
+# Wave 8.8: a viewer operator reads, but is refused an admin-only action.
+step "pnpm dev with TAKEBASE_ADMIN_ROLE=viewer starts and pnpm health passes" start_as_viewer
+step "/_admin/me answers the operator as a viewer" has '"role":"viewer"' curl -fsS "$TENANT_URL/_admin/me"
+step "a viewer creating a tenant record through /_admin is refused (403)" status_is 403 -X POST \
+  -H 'content-type: application/json' -d '{"title":"demo"}' "$TENANT_URL/_admin/api/collections/notes/records"
+step "pnpm dev:stop in the example frees the ports again" stop_example
 
 echo "demo ${me%.sh}: $pass passed, $fail failed (logs: $log)"
 [ "$earlier" -eq 0 ] || echo "earlier demos failed or missing: $earlier (see their FAIL and MISSING lines above)"

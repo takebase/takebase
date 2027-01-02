@@ -152,7 +152,7 @@ Commands verified in Wave 5-3 (SEGU-221), with the same tool versions:
 - Locally: `pnpm smoke:diagnostics` (lint, typecheck, test, `takebase health`, the S-5-3-01 journey `pnpm journey:wire`), `pnpm dev:stack:stop` (`takebase dev --stop`), and `takebase wire status|test|retry`.
 - Against approved staging: `pnpm staging:health`, `pnpm staging:journey:wire` (`probe` is tenant-a's only admin since SEGU-221, so the journey keeps it) and `pnpm staging:logs` (`takebase logs tenant-a --env staging --for 60`); `pnpm staging:e2e` passed when the human ran it.
 
-Commands verified in Wave 5-4 (SEGU-222), with the same tool versions:
+Commands verified in Wave 5-4 (SEGU-222), with the same tool versions. **Retired in TAKE-55 (Wave 8.8):** `packages/adminui`, port 5174, `pnpm e2e:admin`, `staging-admin.spec.ts` and the Pages steps of `deploy`/`build` are gone; each Worker serves its own `/_admin/`, and the starter ships both Workers' pages prebuilt by `packages/cli`'s `prepack`. The live Pages projects `takebase-staging-admin` and `takebase-prod-admin` are left as they are and no longer deployed. The list below is kept as history:
 - Locally:
   - `pnpm smoke:admin` runs lint, typecheck, test, the admin's static build to the git-ignored root `public/`, `pnpm e2e:admin` and `takebase health` with the admin line. Run it with no stack up: Playwright starts its own stack for the journey.
   - `pnpm e2e:admin` is the S-5-4-01 admin journey as `carol` (admin of tenant-a), plus `bob`'s refusals.
