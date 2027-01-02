@@ -164,7 +164,7 @@ ol.bps .loc { color: var(--fg); }
 <div class="wrap">
 <header class="top">
   <h1>TAKE-48 · Milestone 8: [demo] Try Takebase on a clean project, with each Worker's own /_admin — Code Map</h1>
-  <p class="lede">What Milestone 8 added, wave by wave, as paths through the code: a clean example project, and each Worker's own <code>/_admin</code> door, operator API and pages, which replace the separate Pages admin. Each case starts at an entry point and ends where the answer leaves. Line numbers are from <code>feature/TAKE-36-review-findings</code> at <code>af658e5</code> (TAKE-36). Click any <code>file:line</code> to copy it, then paste it into Go to File in your JetBrains IDE; each case ends with a <b>Debug this case</b> panel.</p>
+  <p class="lede">What Milestone 8 added, wave by wave, as paths through the code: a clean example project, and each Worker's own <code>/_admin</code> door, operator API and pages, which replace the separate Pages admin. Each case starts at an entry point and ends where the answer leaves. Line numbers are from <code>feature/TAKE-36-review-findings</code> at <code>98af47d</code> (TAKE-36). Click any <code>file:line</code> to copy it, then paste it into Go to File in your JetBrains IDE; each case ends with a <b>Debug this case</b> panel.</p>
   <ul class="waves">
     <li><a href="#wave-take-52">Wave 8.1 · An example project and pnpm example:reset for trying Takebase on a clean project</a> <code>TAKE-52</code> merged in <a href="http://gitea.home.lan/takebase/takebase/pulls/39">PR #39</a></li>
     <li><a href="#wave-take-53">Wave 8.2 · The global Worker&#x27;s standalone /_admin door and its operator API</a> <code>TAKE-53</code> merged in <a href="http://gitea.home.lan/takebase/takebase/pulls/40">PR #40</a></li>
@@ -487,8 +487,8 @@ ol.bps .loc { color: var(--fg); }
     <header><h3><span class="id">W8.9-A1</span>The rotation review with an unknown environment</h3><span class="trigger">Secrets page · Review rotation</span><label class="rev"><input type="checkbox"> reviewed</label></header>
     <p>When the tenant Worker does not set <code>TAKEBASE_ENV</code>, the review says so and keeps <code>--env &lt;environment&gt;</code> in the command instead of naming local.</p>
     <ol class="steps">
-      <li><div class="line"><span class="tag t-c3">pages</span><span class="fn">rotation-env</span><span class="loc" data-ref="examples/workers/tenant/admin/src/Secrets.svelte:90">examples/workers/tenant/admin/src/Secrets.svelte:90</span></div><p class="what">Shows the environment, or that the Worker does not set one.</p></li>
-      <li><div class="line"><span class="tag t-c5">operator</span><span class="fn">rotationCommand</span><span class="loc" data-ref="examples/workers/tenant/admin/src/api.ts:91">api.ts:91</span></div><p class="what">Builds <code>takebase secrets rotate &lt;tenant&gt; --env …</code> with a placeholder for an unknown environment.</p></li>
+      <li><div class="line"><span class="tag t-c3">pages</span><span class="fn">rotation-env</span><span class="loc" data-ref="examples/workers/tenant/admin/src/rotation.ts:7">examples/workers/tenant/admin/src/rotation.ts:7</span></div><p class="what"><code>rotationEnvironment</code>: the environment, or that the Worker does not set one.</p></li>
+      <li><div class="line"><span class="tag t-c5">operator</span><span class="fn">rotationCommand</span><span class="loc" data-ref="examples/workers/tenant/admin/src/rotation.ts:10">rotation.ts:10</span></div><p class="what">Builds <code>takebase secrets rotate &lt;tenant&gt; --env …</code> with a placeholder for an unknown environment.</p></li>
     </ol>
     <div class="files">Shown by a one-off run recorded on the issue; <code>tests/e2e/tenant-admin.spec.ts</code> keeps the local case.</div>
     <details class="debug">
@@ -497,7 +497,7 @@ ol.bps .loc { color: var(--fg); }
         <dt>Start</dt><dd>In <code>projects/example</code> after <code>pnpm example:reset</code> and <code>pnpm example:init</code>: <code>pnpm dev</code> (set <code>TAKEBASE_ADMIN_ROLE=viewer</code> to try a viewer). Attach the IDE's Node debugger to the Wrangler inspector if you need breakpoints.</dd>
         <dt>Try it</dt><dd><div class="try" data-target="tenant" data-method="GET" data-path="/_admin/api/secrets"></div></dd>
         <dt>Breakpoints</dt><dd><ol class="bps">
-          <li><span class="loc" data-ref="examples/workers/tenant/admin/src/api.ts:91">api.ts:91</span> step 2 — <code>report.environment</code></li>
+          <li><span class="loc" data-ref="examples/workers/tenant/admin/src/rotation.ts:10">rotation.ts:10</span> step 2 — <code>report.environment</code></li>
         </ol></dd>
         <dt>Expect</dt><dd>The report's <code>environment</code>; <code>null</code> gives the placeholder command.</dd>
       </dl>
