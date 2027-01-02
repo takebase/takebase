@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { TenantSecretsReport } from "@takebase/contracts";
-import { type AdminApi, type Operator, rotationCommand } from "./api.ts";
+import type { AdminApi, Operator } from "./api.ts";
+import { rotationCommand, rotationEnvironment } from "./rotation.ts";
 
 // This tenant's secret status, moved from the Pages admin (Wave 8.6): key state
 // and metadata only, never a value or key. The page only reads; rotation stays
@@ -87,7 +88,7 @@ $effect(() => {
 					<dt>Tenant</dt>
 					<dd data-testid="rotation-tenant">{current.tenantId}</dd>
 					<dt>Environment</dt>
-					<dd data-testid="rotation-env">{current.environment ?? "unknown: this Worker does not set TAKEBASE_ENV"}</dd>
+					<dd data-testid="rotation-env">{rotationEnvironment(current)}</dd>
 					<dt>Effect</dt>
 					<dd>
 						A new key replaces version {current.activeKeyVersion ?? "none"}, every secret is re-encrypted and verified,

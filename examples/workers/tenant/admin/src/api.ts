@@ -83,10 +83,3 @@ export const confirmAction = (from: Element, title: string, message: string, con
 		};
 		from.dispatchEvent(new CustomEvent("desk:confirm", { detail, bubbles: true, composed: true }));
 	});
-
-// The operator command that rotates this tenant's key, for the review. The
-// browser never rotates: the operator's CLI holds the keys file and escrow. A
-// Worker without TAKEBASE_ENV does not say its environment, so the command
-// keeps a placeholder rather than guess one.
-export const rotationCommand = (report: TenantSecretsReport) =>
-	`takebase secrets rotate ${report.tenantId} --env ${report.environment ?? "<environment>"}`;
