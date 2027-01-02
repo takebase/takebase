@@ -8,6 +8,7 @@ import {
 	type RevocationSource,
 } from "@takebase/core";
 import { describe, expect, it } from "vitest";
+import { rotationCommand, rotationEnvironment } from "../admin/src/rotation.ts";
 import { app } from "../src/app.ts";
 
 // SEGU-227: the secret status admins read is private to this tenant's admins
@@ -78,5 +79,27 @@ describe("secret status for admins (SEGU-227)", () => {
 			installedKeyVersions: [1],
 			secrets: [{ purpose: "app", name: "smtp", keyVersion: 1, updated: expect.any(String) }],
 		});
+	});
+});
+
+// TAKE-36: a Worker without TAKEBASE_ENV does not say its environment, so the
+// rotation review names none: neither as its label nor in the command.
+describe("the rotation review", () => {
+	const report: TenantSecretsReport = {
+		tenantId: "acme",
+		environment: null,
+		state: "ok",
+		activeKeyVersion: 1,
+		installedKeyVersions: [1],
+		secrets: [],
+	};
+	it("names no environment when the Worker does not set one", () => {
+		expect(rotationEnvironment(report)).toBe("unknown: this Worker does not set TAKEBASE_ENV");
+		expect(rotationCommand(report)).toBe("takebase secrets rotate acme --env <environment>");
+	});
+	it("names the Worker's own environment", () => {
+		const staging = { ...report, environment: "staging" };
+		expect(rotationEnvironment(staging)).toBe("staging");
+		expect(rotationCommand(staging)).toBe("takebase secrets rotate acme --env staging");
 	});
 });

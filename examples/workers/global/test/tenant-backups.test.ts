@@ -106,7 +106,7 @@ describe("tenant backups for admins (SEGU-227)", () => {
 			"d1@tenant:globex": `insert into policies values ('${globexRow}');`,
 			"config@": JSON.stringify({
 				environment: { name: "local", remote: false, namePrefix: null, tenants: [{ id: "acme" }, { id: "globex" }] },
-				workers: { tenants: { acme: { vars: { TENANT_ID: "acme" } } } },
+				workers: { tenantDir: "workers/tenant", tenants: { acme: { vars: { TENANT_ID: "acme" } } } },
 			}),
 		});
 		const globexOnly = await writeBackup("20261030T010000Z-tenant-globex", "tenant", {
@@ -185,7 +185,7 @@ describe("tenant backups for admins (SEGU-227)", () => {
 			tenantId: "acme",
 			environment: "local",
 			restoreId: "20261030t000000z-all-acme",
-			target: { database: ".wrangler/restore-20261030t000000z-all-acme" },
+			target: { database: "workers/tenant/.wrangler/restore-20261030t000000z-all-acme" },
 			secrets: 1,
 			keyVersions: [2],
 			problems: [],

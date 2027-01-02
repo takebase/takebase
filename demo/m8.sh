@@ -88,6 +88,18 @@ status_is() { # status_is <code> <curl args...>: exit 0 when the HTTP status is 
   local want="$1"; shift
   [ "$(curl -sS -o /dev/null -w '%{http_code}' "$@")" = "$want" ]
 }
+back_up_example() { # a local backup of the whole example, taken with its stack down
+  (cd "$example" && pnpm exec takebase backup create --all) >"$log/backup.log" 2>&1
+}
+restore_target_usable() { # the restore review names the target inside the example's tenant Worker folder
+  local id backup
+  id="$(curl -fsS "$BASE_URL/_admin/api/tenants" | sed -nE 's/^\{"tenants":\[\{"id":"([^"]+)".*/\1/p')"
+  backup="$(curl -fsS "$BASE_URL/_admin/api/tenants/$id/backups" | sed -nE 's/^\{"backups":\[\{"backupId":"([^"]+)".*/\1/p')"
+  [ -n "$id" ] && [ -n "$backup" ] || return 1
+  curl -fsS "$BASE_URL/_admin/api/tenants/$id/backups/$backup/restore-plan" >"$log/restore-plan.json" &&
+    grep -q '"database":"workers/tenant/\.wrangler/restore-' "$log/restore-plan.json" &&
+    [ -d "$example/workers/tenant" ]
+}
 TENANT_URL="${TENANT_URL:-http://localhost:8788}" # the starter's demo tenant
 trap '[ "$started" = 1 ] && stop_example' EXIT
 
@@ -111,6 +123,11 @@ step "/_admin/me answers the operator as a viewer" has '"role":"viewer"' curl -f
 step "a viewer creating a tenant record through /_admin is refused (403)" status_is 403 -X POST \
   -H 'content-type: application/json' -d '{"title":"demo"}' "$TENANT_URL/_admin/api/collections/notes/records"
 step "pnpm dev:stop in the example frees the ports again" stop_example
+# Wave 8.9: the restore review of a new local backup names a target an operator can use as written.
+step "takebase backup create --all backs up the stopped example" back_up_example
+step "pnpm dev in the example starts again with the backup" start_example
+step "the restore review names workers/tenant/.wrangler/restore-<id>" restore_target_usable
+step "pnpm dev:stop in the example frees the ports a third time" stop_example
 
 echo "demo ${me%.sh}: $pass passed, $fail failed (logs: $log)"
 [ "$earlier" -eq 0 ] || echo "earlier demos failed or missing: $earlier (see their FAIL and MISSING lines above)"

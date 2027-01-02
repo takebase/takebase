@@ -83,8 +83,3 @@ export const confirmAction = (from: Element, title: string, message: string, con
 		};
 		from.dispatchEvent(new CustomEvent("desk:confirm", { detail, bubbles: true, composed: true }));
 	});
-
-// The operator command that rotates this tenant's key, for the review. The
-// browser never rotates: the operator's CLI holds the keys file and escrow.
-export const rotationCommand = (report: TenantSecretsReport) =>
-	`takebase secrets rotate ${report.tenantId} --env ${report.environment ?? "local"}`;

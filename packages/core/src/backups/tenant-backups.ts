@@ -263,7 +263,9 @@ const readConfig = async (bucket: BackupBucket, manifest: BackupManifest, tenant
 	const workers = isRecord(config.workers) && isRecord(config.workers.tenants) ? config.workers.tenants : {};
 	const worker = workers[tenantId];
 	const vars = isRecord(worker) && isRecord(worker.vars) ? worker.vars : {};
-	return { name, remote: remote === true, namePrefix: isText(namePrefix) ? namePrefix : "", declared, vars };
+	// Recorded since TAKE-36; an older backup does not say where the tenant Worker lives.
+	const tenantDir = isRecord(config.workers) && isText(config.workers.tenantDir) ? config.workers.tenantDir : null;
+	return { name, remote: remote === true, namePrefix: isText(namePrefix) ? namePrefix : "", declared, vars, tenantDir };
 };
 
 // The plan as far as the backup itself can tell. The SDK adds what only this
@@ -295,7 +297,7 @@ export const planTenantRestore = async (
 			? null
 			: config.remote
 				? `${config.namePrefix}restore-${restoreId}`
-				: `.wrangler/restore-${restoreId}`;
+				: `${config.tenantDir ?? "<tenant Worker folder>"}/.wrangler/restore-${restoreId}`;
 	const command = `takebase backup restore ${backupId} --tenant ${tenantId}`;
 	return {
 		backupId,

@@ -147,7 +147,9 @@ test("the operator verifies tenant A's backup and reviews its restore through /_
 			await expect(plan).toHaveAttribute("data-ready", "true");
 			await expect(page.getByTestId("plan-tenant")).toHaveText("tenant-a");
 			await expect(page.getByTestId("plan-env")).toHaveText("local");
-			await expect(page.getByTestId("plan-database")).toHaveText(`.wrangler/restore-${restoreId}`);
+			await expect(page.getByTestId("plan-database")).toHaveText(
+				`examples/workers/tenant/.wrangler/restore-${restoreId}`,
+			);
 			await expect(page.getByTestId("plan-restore")).toHaveText(
 				`takebase backup restore ${good.backupId} --tenant tenant-a --confirm local --env local`,
 			);
