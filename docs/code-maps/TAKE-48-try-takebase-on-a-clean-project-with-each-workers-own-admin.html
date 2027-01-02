@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- code-map template v3 (agent-stack skill `code-map`). Replace every double-brace placeholder; delete the sample case. -->
+<title>TAKE-48 · Milestone 8: [demo] Try Takebase on a clean project, with each Worker's own /_admin — Code Map</title>
+<!-- Try it: local services the Debug panels can call through map-server (name=http://localhost:port, space-separated). -->
+<meta name="code-map:try" content="global=http://localhost:8787 tenant=http://localhost:8788">
+<!-- Local ports: every port the map uses (name=URL, space-separated; the port comes from the URL). `map` is the page's own
+     port: `self` when map-server serves it, or the workbench's URL. Add each Try it target and debugger with a URL that answers
+     in a browser (a health route, a public read, http://localhost:<inspector>/json/list). The Local ports table, X2, map-server,
+     a workbench's /__map/ports and check-map all read this list; give each entry one table row in the header. -->
+<meta name="code-map:ports" content="map=self global=http://localhost:8787/health tenant=http://localhost:8788/health">
+<meta name="code-map:milestone" content="TAKE-48">
+<meta name="code-map:status" content="done">
+<meta name="code-map:waves" content="TAKE-52 TAKE-53 TAKE-56 TAKE-58 TAKE-54 TAKE-60 TAKE-61 TAKE-55 TAKE-36">
+<!-- Milestone map (docs/code-maps/KEY-slug.html, see SKILL.md "Milestone maps"): add the code-map:milestone,
+     code-map:status and code-map:waves tags here, the milestone header and one section.wave per wave. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: sticky case index on the left, one long reading column of cases on the right; stacks on phones. */
+:root {
+  --bg: #f4f6f8; --surface: #ffffff; --fg: #16202a; --muted: #5a6673; --line: #dbe1e7;
+  --accent: #0d6b70; --accent-soft: #e2f1f1; --code-bg: #eef2f5;
+  /* Step colours: one per concern. Rename them to the project's own concerns (keep 4–6). */
+  --c1: #2f64c8; --c2: #7848c8; --c3: #b8700c; --c4: #2a8350; --c5: #0d6b70; --own: #5a6673; --deny: #b03a3a; --out: #a8326e;
+  --display: "Space Grotesk", "IBM Plex Sans", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e1317; --surface: #151c22; --fg: #e3e8ed; --muted: #93a0ac; --line: #26313b;
+  --accent: #46b8bd; --accent-soft: #15302f; --code-bg: #1b242c;
+  --c1: #6d9cf0; --c2: #a985ef; --c3: #e0a23d; --c4: #5cc08a; --c5: #46b8bd; --own: #93a0ac; --deny: #ec7b7b; --out: #ec79b0;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e1317; --surface: #151c22; --fg: #e3e8ed; --muted: #93a0ac; --line: #26313b;
+  --accent: #46b8bd; --accent-soft: #15302f; --code-bg: #1b242c;
+  --c1: #6d9cf0; --c2: #a985ef; --c3: #e0a23d; --c4: #5cc08a; --c5: #46b8bd; --own: #93a0ac; --deny: #ec7b7b; --out: #ec79b0;
+  color-scheme: dark; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.55; }
+a { color: var(--accent); }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 60px; display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 36px; }
+@media (max-width: 900px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+header.top { grid-column: 1 / -1; display: grid; gap: 10px; }
+h1 { font-family: var(--display); font-size: clamp(28px, 4vw, 40px); line-height: 1.1; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+.lede { max-width: 72ch; color: var(--muted); margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.tag { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; padding: 1px 7px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+.t-c1 { color: var(--c1); } .t-c2 { color: var(--c2); } .t-c3 { color: var(--c3); } .t-c4 { color: var(--c4); } .t-c5 { color: var(--c5); } .t-own { color: var(--own); } .t-out { color: var(--out); border-style: dashed; }
+
+nav.index { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; display: grid; gap: 14px; font-size: 14px; }
+@media (max-width: 900px) { nav.index { position: static; max-height: none; border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--surface); } }
+nav.index input { width: 100%; box-sizing: border-box; font: inherit; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--fg); }
+nav.index input:focus-visible, .rev input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+nav.index h4 { margin: 0 0 4px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+nav.index ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+nav.index a { display: flex; gap: 8px; align-items: baseline; text-decoration: none; color: var(--fg); padding: 3px 6px; border-radius: 4px; }
+nav.index a:hover { background: var(--accent-soft); }
+nav.index a .id { font-family: var(--mono); font-size: 11px; color: var(--muted); min-width: 22px; }
+nav.index a.done { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line); }
+.progress { font-size: 12px; color: var(--muted); }
+
+main { min-width: 0; display: grid; gap: 44px; }
+section.group > h2 { font-family: var(--display); font-size: 24px; margin: 0 0 4px; }
+section.group > p.sub { margin: 0 0 18px; color: var(--muted); max-width: 75ch; }
+/* Milestone maps: the waves list in the header and one section.wave per wave. */
+ul.waves { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
+ul.waves li { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+ul.waves code, section.wave > p.sub code { font-family: var(--mono); font-size: 12px; }
+ul.waves .pending { color: var(--muted); }
+section.wave { border-left: 3px solid var(--accent); padding-left: 16px; }
+.case { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; margin-bottom: 18px; min-width: 0; scroll-margin-top: 16px; }
+.case header { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; justify-content: space-between; }
+.case h3 { margin: 0; font-family: var(--display); font-size: 19px; font-weight: 700; }
+.case h3 .id { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-right: 8px; font-weight: 500; }
+.trigger { font-family: var(--mono); font-size: 13px; background: var(--code-bg); padding: 2px 8px; border-radius: 4px; overflow-wrap: anywhere; }
+.case > p { margin: 10px 0 0; max-width: 78ch; }
+.rev { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+.steps { list-style: none; counter-reset: s; margin: 16px 0 0; padding: 0; display: grid; gap: 0; }
+.steps > li { counter-increment: s; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+.steps > li::before { content: counter(s); font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: right; padding-top: 2px; }
+.steps .line { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; min-width: 0; }
+.fn { font-family: var(--mono); font-weight: 500; font-size: 14px; }
+.loc { font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.steps .what { grid-column: 2; margin: 0; font-size: 14px; color: var(--fg); }
+.steps .deny { grid-column: 2; font-family: var(--mono); font-size: 12px; color: var(--deny); }
+.steps .deny::before { content: "refuses → "; color: var(--muted); }
+.diagram { margin-top: 16px; overflow-x: auto; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.diagram pre.mermaid { margin: 0; background: transparent; }
+.files { margin-top: 14px; font-size: 13px; color: var(--muted); }
+.files code { color: var(--fg); }
+.note { margin-top: 12px; font-size: 13.5px; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--accent-soft); border-radius: 0 6px 6px 0; max-width: 80ch; }
+.tablewrap { overflow-x: auto; margin-top: 14px; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td code { white-space: nowrap; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+.cols > div { min-width: 0; }
+.cols h5 { margin: 0 0 6px; font-size: 13px; }
+.cols ul { margin: 0; padding-left: 18px; font-size: 13.5px; }
+.cols li { margin: 2px 0; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+
+/* file:line refs: every element with data-ref="full/path:line" copies that ref on click (see the script at the end). */
+.ide-bar { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: 13px; color: var(--muted); }
+.ide-bar { margin: 0; }
+/* Local ports: which local port is which, with a URL that answers; live dots when the server answers /__map/ports. */
+.ports { display: grid; gap: 6px; font-size: 13px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.ports > b { font-weight: 600; }
+.ports .tablewrap { margin-top: 0; }
+.ports td, .ports th { padding: 4px 14px 4px 0; }
+.ports tr:last-child td { border-bottom: 0; }
+.ports td:first-child { white-space: nowrap; }
+.ports td:first-child code { font-weight: 600; }
+.ports td:nth-child(3) a { font-family: var(--mono); font-size: 12px; word-break: break-all; }
+.ports td:last-child { color: var(--muted); }
+.ports tr i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: var(--line); vertical-align: 1px; }
+.ports [data-up="true"] i { background: var(--c4); }
+.ports [data-up="false"] i { background: var(--deny); }
+.ports .ports-note { color: var(--muted); }
+[data-ref] { cursor: copy; text-decoration: underline dotted; text-underline-offset: 3px; }
+[data-ref]:hover { color: var(--accent); text-decoration-style: solid; }
+[data-ref]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.vars { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; font-size: 13px; }
+.vars input { font-family: var(--mono); font-size: 12.5px; width: 28ch; padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--fg); }
+.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); max-width: min(90vw, 560px); background: var(--fg); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-size: 13.5px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.on { opacity: 1; }
+
+/* Debug this case: a collapsible panel at the end of each case. */
+details.debug { margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+details.debug > summary { cursor: pointer; padding: 8px 12px; font-weight: 600; font-size: 14px; }
+details.debug > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+details.debug dl { margin: 0; padding: 0 14px 12px; display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 8px 14px; font-size: 13.5px; }
+@media (max-width: 600px) { details.debug dl { grid-template-columns: minmax(0, 1fr); } }
+details.debug dt { color: var(--muted); font-weight: 600; }
+details.debug dd { margin: 0; min-width: 0; }
+.cmdwrap { position: relative; }
+pre.cmd { margin: 0; padding: 8px 64px 8px 10px; background: var(--code-bg); border-radius: 6px; font-family: var(--mono); font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.copy { position: absolute; top: 5px; right: 5px; font: inherit; font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg); cursor: pointer; }
+/* Try it: a request form that sends through map-server's /_try/<name>/ proxy. */
+.try { display: grid; gap: 6px; }
+.try .req { display: flex; gap: 6px; min-width: 0; }
+.try select, .try input, .try textarea { font-family: var(--mono); font-size: 12.5px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--fg); min-width: 0; }
+.try .req input { flex: 1; }
+.try textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 2.4em; }
+.try .acts { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.try button { font: inherit; font-size: 12.5px; padding: 3px 10px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg); cursor: pointer; }
+.try button.send { background: var(--accent); border-color: var(--accent); color: var(--surface); font-weight: 600; }
+.try .res { margin: 0; padding: 8px 10px; background: var(--code-bg); border-radius: 6px; font-family: var(--mono); font-size: 12px; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 360px; overflow: auto; }
+.try .res:empty { display: none; }
+.try .res .st { font-weight: 600; }
+.try .res .ok { color: var(--c4); } .try .res .bad { color: var(--deny); }
+ol.bps { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+ol.bps .loc { color: var(--fg); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<header class="top">
+  <h1>TAKE-48 · Milestone 8: [demo] Try Takebase on a clean project, with each Worker's own /_admin — Code Map</h1>
+  <p class="lede">What Milestone 8 added, wave by wave, as paths through the code: a clean example project, and each Worker's own <code>/_admin</code> door, operator API and pages, which replace the separate Pages admin. Each case starts at an entry point and ends where the answer leaves. Line numbers are from <code>feature/TAKE-36-review-findings</code> at <code>af658e5</code> (TAKE-36). Click any <code>file:line</code> to copy it, then paste it into Go to File in your JetBrains IDE; each case ends with a <b>Debug this case</b> panel.</p>
+  <ul class="waves">
+    <li><a href="#wave-take-52">Wave 8.1 · An example project and pnpm example:reset for trying Takebase on a clean project</a> <code>TAKE-52</code> merged in <a href="http://gitea.home.lan/takebase/takebase/pulls/39">PR #39</a></li>
+    <li><a href="#wave-take-53">Wave 8.2 · The global Worker&#x27;s standalone /_admin door and its operator API</a> <code>TAKE-53</code> merged in <a href="http://gitea.home.lan/takebase/takebase/pulls/40">PR #40</a></li>
+    <li><a href="#wave-take-56">Wave 8.3 · The global Worker&#x27;s /_admin serves its pages and shows the Access page, moved from the Pages admin</a> <code>TAKE-56</code> merged in <a href="http://gitea.home.lan/takebase/takebase/pulls/41">PR #41</a></li>
+    <li><a href="#wave-take-58">Wave 8.4 · The global Worker&#x27;s /_admin shows the Backups page, moved from the Pages admin</a> <code>TAKE-58</code> merged in <a href="http://gitea.home.lan/takebase/takebase/pulls/42">PR #42</a></li>
+    <li><a href="#wave-take-54">Wave 8.5 · Each tenant Worker&#x27;s standalone /_admin door and its operator API</a> <code>TAKE-54</code> merged in <a href="http://gitea.home.lan/takebase/takebase/pulls/43">PR #43</a></li>
+    <li><a href="#wave-take-60">Wave 8.6 · The tenant Worker&#x27;s /_admin serves its pages, with Diagnostics and Secrets moved from the Pages admin</a> <code>TAKE-60</code> merged in <a href="http://gitea.home.lan/takebase/takebase/pulls/44">PR #44</a></li>
+    <li><a href="#wave-take-61">Wave 8.7 · The tenant /_admin Collections page, moved from the Pages admin</a> <code>TAKE-61</code> merged in <a href="http://gitea.home.lan/takebase/takebase/pulls/45">PR #45</a></li>
+    <li><a href="#wave-take-55">Wave 8.8 · Generated projects get the Workers&#x27; /_admin and the separate admin app is retired</a> <code>TAKE-55</code> merged in <a href="http://gitea.home.lan/takebase/takebase/pulls/46">PR #46</a></li>
+    <li><a href="#wave-take-36">Wave 8.9 · Fix two low findings from the SEGU-227 review</a> <code>TAKE-36</code> this wave</li>
+  </ul>
+  <div class="legend" aria-label="Step colours">
+    <span class="tag t-c1">door</span>
+    <span class="tag t-c2">role</span>
+    <span class="tag t-c3">pages</span>
+    <span class="tag t-c4">data</span>
+    <span class="tag t-c5">operator command</span>
+    <span class="tag t-own">plumbing</span>
+    <span class="tag t-out">outside</span>
+  </div>
+  <p class="ide-bar">Click a <code>file:line</code> to copy its full path, then paste it into <b>Go to File</b> in your JetBrains IDE (⇧⌘O on macOS, Ctrl+Shift+N elsewhere): it opens the file at that line.</p>
+  <nav class="ports" id="ports" aria-label="Local ports">
+    <b>Local ports</b>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Port</th><th>Service</th><th>URL</th><th>What it answers</th></tr></thead>
+      <tbody>
+      <tr data-port="self"><td><i></i><code>this page</code></td><td>map</td><td><a href="#ports">the URL map-server start printed</a></td><td>open this one: the map; every Try it goes through it (<code>/_try/&lt;target&gt;/…</code>)</td></tr>
+      <tr data-port="8787"><td><i></i><code>8787</code></td><td>global Worker</td><td><a href="http://localhost:8787/health" target="_blank" rel="noopener">http://localhost:8787/health</a></td><td><code>{"service":…,"status":"ok","database":"ok"}</code>; serves <code>/api/…</code> and <code>/_admin/</code>; its bare <code>/</code> answers 404 by design</td></tr>
+      <tr data-port="8788"><td><i></i><code>8788</code></td><td>tenant Worker (demo tenant)</td><td><a href="http://localhost:8788/health" target="_blank" rel="noopener">http://localhost:8788/health</a></td><td>liveness JSON; serves <code>/api/…</code> and <code>/_admin/</code>; its bare <code>/</code> answers 404 by design</td></tr>
+      </tbody>
+    </table></div>
+    <span class="ports-note" id="ports-note">Start the example project (<code>pnpm example:reset</code>, <code>pnpm example:init</code>, then <code>pnpm dev</code> in <code>projects/example</code>), then open this map with <code>map-server start</code>. A service's own port shows that service, not the map.</span>
+  </nav>
+</header>
+
+<nav class="index" aria-label="Cases">
+  <input id="filter" type="search" placeholder="Filter cases or functions" aria-label="Filter cases">
+  <div class="progress" id="progress">0 of 0 cases reviewed</div>
+  <div><h4>Wave 8.1</h4><ul>
+    <li><a href="#w81-a1"><span class="id">W8.1-A1</span>Reset and generate the example project</a></li>
+  </ul></div>
+  <div><h4>Wave 8.2</h4><ul>
+    <li><a href="#w82-a1"><span class="id">W8.2-A1</span>The operator through the global door</a></li>
+    <li><a href="#w82-a2"><span class="id">W8.2-A2</span>List the tenants</a></li>
+  </ul></div>
+  <div><h4>Wave 8.3</h4><ul>
+    <li><a href="#w83-a1"><span class="id">W8.3-A1</span>The Access page&#x27;s members list</a></li>
+  </ul></div>
+  <div><h4>Wave 8.4</h4><ul>
+    <li><a href="#w84-a1"><span class="id">W8.4-A1</span>Review a restore</a></li>
+  </ul></div>
+  <div><h4>Wave 8.5</h4><ul>
+    <li><a href="#w85-a1"><span class="id">W8.5-A1</span>Tenant readiness through the tenant door</a></li>
+  </ul></div>
+  <div><h4>Wave 8.6</h4><ul>
+    <li><a href="#w86-a1"><span class="id">W8.6-A1</span>The Secrets page</a></li>
+  </ul></div>
+  <div><h4>Wave 8.7</h4><ul>
+    <li><a href="#w87-a1"><span class="id">W8.7-A1</span>List a collection&#x27;s records</a></li>
+  </ul></div>
+  <div><h4>Wave 8.8</h4><ul>
+    <li><a href="#w88-a1"><span class="id">W8.8-A1</span>A generated project serves /_admin</a></li>
+  </ul></div>
+  <div><h4>Wave 8.9</h4><ul>
+    <li><a href="#w89-a1"><span class="id">W8.9-A1</span>The rotation review with an unknown environment</a></li>
+    <li><a href="#w89-a2"><span class="id">W8.9-A2</span>A usable local restore target</a></li>
+  </ul></div>
+</nav>
+
+<main>
+
+<section class="group wave" id="wave-take-52" data-wave="TAKE-52">
+  <h2>Wave 8.1 · An example project and pnpm example:reset for trying Takebase on a clean project</h2>
+  <p class="sub"><code>TAKE-52</code> · <a href="http://gitea.home.lan/takebase/takebase/pulls/39">PR #39</a> · Adds <code>projects/example</code>, the scripts that reset and regenerate it from this checkout, and <code>demo/m8.sh</code>.</p>
+  <article class="case" id="w81-a1" data-case>
+    <header><h3><span class="id">W8.1-A1</span>Reset and generate the example project</h3><span class="trigger">pnpm example:reset · pnpm example:init</span><label class="rev"><input type="checkbox"> reviewed</label></header>
+    <p><code>pnpm example:reset</code> stops a stack left running, empties <code>projects/example</code> and packs the packages; <code>pnpm example:init</code> generates a project from the packed CLI and installs it. The demo then runs <code>pnpm dev</code> there.</p>
+    <ol class="steps">
+      <li><div class="line"><span class="tag t-own">entry</span><span class="fn">command</span><span class="loc" data-ref="ops/example-project.ts:51">ops/example-project.ts:51</span></div><p class="what">Picks <code>reset</code> or <code>init</code> from the script's argument.</p></li>
+      <li><div class="line"><span class="tag t-c5">example</span><span class="fn">reset</span><span class="loc" data-ref="ops/example-project.ts:23">example-project.ts:23</span></div><p class="what">Stops the example's stack, removes its files and packs every package into <code>projects/.packs</code>.</p></li>
+      <li><div class="line"><span class="tag t-c5">example</span><span class="fn">init</span><span class="loc" data-ref="ops/example-project.ts:36">example-project.ts:36</span></div><p class="what">Refuses without packed packages, then runs <code>takebase init</code> from the packed CLI and installs the project.</p><div class="deny">throws: No packed packages</div></li>
+    </ol>
+    <div class="files"><code>demo/m8.sh</code> runs both and checks the result; <code>package.json</code> holds the two scripts.</div>
+    <details class="debug">
+      <summary>Debug this case</summary>
+      <dl>
+        <dt>Start</dt><dd>In <code>projects/example</code> after <code>pnpm example:reset</code> and <code>pnpm example:init</code>: <code>pnpm dev</code> (set <code>TAKEBASE_ADMIN_ROLE=viewer</code> to try a viewer). Attach the IDE's Node debugger to the Wrangler inspector if you need breakpoints.</dd>
+        <dt>Try it</dt><dd><div class="try" data-target="global" data-method="GET" data-path="/health"></div></dd>
+        <dt>Breakpoints</dt><dd><ol class="bps">
+          <li><span class="loc" data-ref="ops/example-project.ts:23">example-project.ts:23</span> step 2 — the example folder and the pack directory before removal</li>
+          <li><span class="loc" data-ref="ops/example-project.ts:36">example-project.ts:36</span> step 3 — whether <code>projects/.packs</code> holds the CLI tarball</li>
+        </ol></dd>
+        <dt>Expect</dt><dd><code>/health</code> answers <code>200</code> with <code>{"status":"ok"}</code> once the example's stack is up.</dd>
+      </dl>
+    </details>
+  </article>
+</section>
+
+<section class="group wave" id="wave-take-53" data-wave="TAKE-53">
+  <h2>Wave 8.2 · The global Worker&#x27;s standalone /_admin door and its operator API</h2>
+  <p class="sub"><code>TAKE-53</code> · <a href="http://gitea.home.lan/takebase/takebase/pulls/40">PR #40</a> · Adds the admin door shared by both Workers and the global Worker's operator API behind it.</p>
+  <article class="case" id="w82-a1" data-case>
+    <header><h3><span class="id">W8.2-A1</span>The operator through the global door</h3><span class="trigger">GET /_admin/me</span><label class="rev"><input type="checkbox"> reviewed</label></header>
+    <p>Every <code>/_admin</code> request goes through the door first. In local development <code>takebase dev</code> sets <code>ADMIN_STANDALONE=dev</code> and the operator's email and role; the door admits only localhost.</p>
+    <ol class="steps">
+      <li><div class="line"><span class="tag t-own">entry</span><span class="fn">app.route(&quot;/_admin&quot;)</span><span class="loc" data-ref="examples/workers/global/src/app.ts:60">examples/workers/global/src/app.ts:60</span></div><p class="what">Sends every <code>/_admin</code> request to the operator routes.</p></li>
+      <li><div class="line"><span class="tag t-c1">door</span><span class="fn">operatorRoutes.all</span><span class="loc" data-ref="examples/workers/global/src/routes/operator.ts:19">operator.ts:19</span></div><p class="what">Opens the door, then answers <code>/me</code> and <code>/api/describe</code> itself and hands the rest to the admin core.</p><div class="deny">404 not_found · 403 forbidden</div></li>
+      <li><div class="line"><span class="tag t-c1">door</span><span class="fn">openAdminDoor</span><span class="loc" data-ref="packages/core/src/admin/door.ts:33">door.ts:33</span></div><p class="what">Admits <code>dev</code> only for localhost and a well-formed actor; <code>access</code> is refused until Cloudflare Access lands.</p><div class="deny">403 not_local · 403 no_actor · 403 access_unavailable</div></li>
+      <li><div class="line"><span class="tag t-c1">door</span><span class="fn">/me</span><span class="loc" data-ref="examples/workers/global/src/routes/operator.ts:29">operator.ts:29</span></div><p class="what">Returns the operator's email and role.</p></li>
+    </ol>
+    <div class="files">Tests: <code>examples/workers/global/test/operator-admin.test.ts</code>.</div>
+    <details class="debug">
+      <summary>Debug this case</summary>
+      <dl>
+        <dt>Start</dt><dd>In <code>projects/example</code> after <code>pnpm example:reset</code> and <code>pnpm example:init</code>: <code>pnpm dev</code> (set <code>TAKEBASE_ADMIN_ROLE=viewer</code> to try a viewer). Attach the IDE's Node debugger to the Wrangler inspector if you need breakpoints.</dd>
+        <dt>Try it</dt><dd><div class="try" data-target="global" data-method="GET" data-path="/_admin/me"></div></dd>
+        <dt>Breakpoints</dt><dd><ol class="bps">
+          <li><span class="loc" data-ref="examples/workers/global/src/routes/operator.ts:19">operator.ts:19</span> step 2 — <code>door.ok</code> and <code>door.reason</code></li>
+          <li><span class="loc" data-ref="packages/core/src/admin/door.ts:33">door.ts:33</span> step 3 — <code>vars.ADMIN_STANDALONE</code> and the request's hostname</li>
+        </ol></dd>
+        <dt>Expect</dt><dd><code>200</code> with <code>{"email":"operator@example.test","role":"admin"}</code>. Refusals: <code>404 not_found</code> when <code>ADMIN_STANDALONE</code> is off; <code>403 forbidden</code> (<code>not_local</code>, <code>no_actor</code>, <code>access_unavailable</code>) from the door.</dd>
+      </dl>
+    </details>
+  </article>
+  <article class="case" id="w82-a2" data-case>
+    <header><h3><span class="id">W8.2-A2</span>List the tenants</h3><span class="trigger">GET /_admin/api/tenants</span><label class="rev"><input type="checkbox"> reviewed</label></header>
+    <p>Behind the door, the admin core lists every tenant from global D1 for any operator role.</p>
+    <ol class="steps">
+      <li><div class="line"><span class="tag t-own">entry</span><span class="fn">handleAdmin</span><span class="loc" data-ref="examples/workers/global/src/admin/core.ts:95">examples/workers/global/src/admin/core.ts:95</span></div><p class="what">Serves a built page if the path is one, else records the operator and runs the operator API.</p></li>
+      <li><div class="line"><span class="tag t-c4">data</span><span class="fn">api.get(&quot;/api/tenants&quot;)</span><span class="loc" data-ref="examples/workers/global/src/admin/core.ts:58">core.ts:58</span></div><p class="what">Reads <code>id, name, status</code> from the <code>tenants</code> table.</p></li>
+    </ol>
+    <div class="files">Tests: <code>examples/workers/global/test/operator-admin.test.ts</code>.</div>
+    <details class="debug">
+      <summary>Debug this case</summary>
+      <dl>
+        <dt>Start</dt><dd>In <code>projects/example</code> after <code>pnpm example:reset</code> and <code>pnpm example:init</code>: <code>pnpm dev</code> (set <code>TAKEBASE_ADMIN_ROLE=viewer</code> to try a viewer). Attach the IDE's Node debugger to the Wrangler inspector if you need breakpoints.</dd>
+        <dt>Try it</dt><dd><div class="try" data-target="global" data-method="GET" data-path="/_admin/api/tenants"></div></dd>
+        <dt>Breakpoints</dt><dd><ol class="bps">
+          <li><span class="loc" data-ref="examples/workers/global/src/admin/core.ts:95">core.ts:95</span> step 1 — <code>path</code> after the <code>/_admin</code> prefix is removed</li>
+          <li><span class="loc" data-ref="examples/workers/global/src/admin/core.ts:58">core.ts:58</span> step 2 — the rows D1 returns</li>
+        </ol></dd>
+        <dt>Expect</dt><dd><code>200</code> with <code>{"tenants":[…]}</code>. Refusals: <code>404 not_found</code> when <code>ADMIN_STANDALONE</code> is off; <code>403 forbidden</code> (<code>not_local</code>, <code>no_actor</code>, <code>access_unavailable</code>) from the door.</dd>
+      </dl>
+    </details>
+  </article>
+</section>
+
+<section class="group wave" id="wave-take-56" data-wave="TAKE-56">
+  <h2>Wave 8.3 · The global Worker&#x27;s /_admin serves its pages and shows the Access page, moved from the Pages admin</h2>
+  <p class="sub"><code>TAKE-56</code> · <a href="http://gitea.home.lan/takebase/takebase/pulls/41">PR #41</a> · The global Worker serves its built admin pages and checks the operator's role before each tenant action; the Access page moves in.</p>
+  <article class="case" id="w83-a1" data-case>
+    <header><h3><span class="id">W8.3-A1</span>The Access page's members list</h3><span class="trigger">GET /_admin/api/tenants/demo/members</span><label class="rev"><input type="checkbox"> reviewed</label></header>
+    <p>The page calls the operator API; the role check admits viewers for reads, support for backup checks and admins for every other change, then runs the tenant administration.</p>
+    <ol class="steps">
+      <li><div class="line"><span class="tag t-c3">pages</span><span class="fn">serveAdminPage</span><span class="loc" data-ref="packages/core/src/admin/pages.ts:33">packages/core/src/admin/pages.ts:33</span></div><p class="what">Serves <code>/</code> under the admin CSP and <code>/assets/…</code> as immutable files.</p></li>
+      <li><div class="line"><span class="tag t-c2">role</span><span class="fn">api.use(&quot;/api/tenants/:tenantId/*&quot;)</span><span class="loc" data-ref="examples/workers/global/src/admin/core.ts:65">core.ts:65</span></div><p class="what">Checks the operator's role, then that the tenant exists, and audits every change.</p><div class="deny">403 forbidden · 404 not_found</div></li>
+      <li><div class="line"><span class="tag t-c2">role</span><span class="fn">minRoleOf</span><span class="loc" data-ref="examples/workers/global/src/admin/core.ts:50">core.ts:50</span></div><p class="what">GET needs viewer, a backup verify needs support, anything else needs admin.</p></li>
+      <li><div class="line"><span class="tag t-c4">data</span><span class="fn">members</span><span class="loc" data-ref="examples/workers/global/src/routes/admin.ts:36">admin.ts:36</span></div><p class="what">Lists the tenant's members through the administration service.</p></li>
+    </ol>
+    <div class="files">Page: <code>examples/workers/global/admin/src/Access.svelte</code>. Tests: <code>examples/workers/global/test/admin-pages.test.ts</code>, <code>tests/e2e/global-admin.spec.ts</code>.</div>
+    <details class="debug">
+      <summary>Debug this case</summary>
+      <dl>
+        <dt>Start</dt><dd>In <code>projects/example</code> after <code>pnpm example:reset</code> and <code>pnpm example:init</code>: <code>pnpm dev</code> (set <code>TAKEBASE_ADMIN_ROLE=viewer</code> to try a viewer). Attach the IDE's Node debugger to the Wrangler inspector if you need breakpoints.</dd>
+        <dt>Try it</dt><dd><div class="try" data-target="global" data-method="GET" data-path="/_admin/api/tenants/demo/members"></div></dd>
+        <dt>Breakpoints</dt><dd><ol class="bps">
+          <li><span class="loc" data-ref="examples/workers/global/src/admin/core.ts:65">core.ts:65</span> step 2 — <code>actor.role</code> against <code>minRoleOf(c)</code></li>
+          <li><span class="loc" data-ref="examples/workers/global/src/routes/admin.ts:36">admin.ts:36</span> step 4 — the tenant id taken from the path</li>
+        </ol></dd>
+        <dt>Expect</dt><dd><code>200</code> with <code>{"members":[…]}</code>. Refusals: <code>403 forbidden</code> from step 2 for a role too low; <code>404 not_found</code> from step 2 for an unknown tenant.</dd>
+      </dl>
+    </details>
+  </article>
+</section>
+
+<section class="group wave" id="wave-take-58" data-wave="TAKE-58">
+  <h2>Wave 8.4 · The global Worker&#x27;s /_admin shows the Backups page, moved from the Pages admin</h2>
+  <p class="sub"><code>TAKE-58</code> · <a href="http://gitea.home.lan/takebase/takebase/pulls/42">PR #42</a> · Moves the Backups page into the global Worker: list, verify and a read-only restore review.</p>
+  <article class="case" id="w84-a1" data-case>
+    <header><h3><span class="id">W8.4-A1</span>Review a restore</h3><span class="trigger">GET /_admin/api/tenants/demo/backups/:backupId/restore-plan</span><label class="rev"><input type="checkbox"> reviewed</label></header>
+    <p>The page asks for the restore review of one backup; the Worker reads the backup's manifest and configuration from R2 and names the isolated target and the operator's commands. It creates nothing.</p>
+    <ol class="steps">
+      <li><div class="line"><span class="tag t-c3">pages</span><span class="fn">reviewRestore</span><span class="loc" data-ref="examples/workers/global/admin/src/Backups.svelte:67">examples/workers/global/admin/src/Backups.svelte:67</span></div><p class="what">Loads the review for one backup and shows it.</p></li>
+      <li><div class="line"><span class="tag t-own">entry</span><span class="fn">restorePlan</span><span class="loc" data-ref="examples/workers/global/admin/src/api.ts:66">api.ts:66</span></div><p class="what">Calls the restore-plan route of the operator API.</p></li>
+      <li><div class="line"><span class="tag t-c4">data</span><span class="fn">restore-plan route</span><span class="loc" data-ref="examples/workers/global/src/routes/admin.ts:143">admin.ts:143</span></div><p class="what">Needs the <code>BACKUPS</code> bucket, then plans the restore for the path's tenant.</p><div class="deny">503 unavailable · 404 not_found</div></li>
+      <li><div class="line"><span class="tag t-c4">outside</span><span class="fn">planTenantRestore</span><span class="loc" data-ref="packages/core/src/backups/tenant-backups.ts:274">tenant-backups.ts:274</span></div><p class="what">Checks the backup, reads its configuration part and names the target database, namespace and commands.</p></li>
+    </ol>
+    <div class="files">Tests: <code>examples/workers/global/test/tenant-backups.test.ts</code>, <code>tests/e2e/global-admin.spec.ts</code>.</div>
+    <details class="debug">
+      <summary>Debug this case</summary>
+      <dl>
+        <dt>Start</dt><dd>In <code>projects/example</code> after <code>pnpm example:reset</code> and <code>pnpm example:init</code>: <code>pnpm dev</code> (set <code>TAKEBASE_ADMIN_ROLE=viewer</code> to try a viewer). Attach the IDE's Node debugger to the Wrangler inspector if you need breakpoints. First take a backup with the stack down: <code>pnpm exec takebase backup create --all</code>.</dd>
+        <dt>Try it</dt><dd><div class="try" data-target="global" data-method="GET" data-path="/_admin/api/tenants/demo/backups"></div></dd>
+        <dt>Breakpoints</dt><dd><ol class="bps">
+          <li><span class="loc" data-ref="examples/workers/global/src/routes/admin.ts:143">admin.ts:143</span> step 3 — the backup id and the bucket binding</li>
+          <li><span class="loc" data-ref="packages/core/src/backups/tenant-backups.ts:274">tenant-backups.ts:274</span> step 4 — <code>check.problems</code> and the configuration read back</li>
+        </ol></dd>
+        <dt>Expect</dt><dd>The list answers <code>200</code> with <code>{"backups":[…]}</code>; the restore review then answers <code>200</code> with <code>target</code>, <code>problems</code> and <code>commands</code>. Refusals: <code>404 not_found</code> from step 3 for another tenant's backup.</dd>
+      </dl>
+    </details>
+  </article>
+</section>
+
+<section class="group wave" id="wave-take-54" data-wave="TAKE-54">
+  <h2>Wave 8.5 · Each tenant Worker&#x27;s standalone /_admin door and its operator API</h2>
+  <p class="sub"><code>TAKE-54</code> · <a href="http://gitea.home.lan/takebase/takebase/pulls/43">PR #43</a> · Gives each tenant Worker the same door and an operator API that acts as the tenant's admin.</p>
+  <article class="case" id="w85-a1" data-case>
+    <header><h3><span class="id">W8.5-A1</span>Tenant readiness through the tenant door</h3><span class="trigger">GET /_admin/api/readiness</span><label class="rev"><input type="checkbox"> reviewed</label></header>
+    <p>The tenant Worker opens the same door, checks the operator's role and records the operator as this tenant's admin before the tenant handlers run.</p>
+    <ol class="steps">
+      <li><div class="line"><span class="tag t-own">entry</span><span class="fn">app.route(&quot;/_admin&quot;)</span><span class="loc" data-ref="examples/workers/tenant/src/app.ts:109">examples/workers/tenant/src/app.ts:109</span></div><p class="what">Sends <code>/_admin</code> to the tenant operator routes; a Firebase token plays no part.</p></li>
+      <li><div class="line"><span class="tag t-c1">door</span><span class="fn">operatorRoutes.all</span><span class="loc" data-ref="examples/workers/tenant/src/routes/operator.ts:19">operator.ts:19</span></div><p class="what">Opens the door, answers <code>/me</code> and <code>/api/describe</code>, hands the rest on.</p><div class="deny">404 not_found · 403 forbidden</div></li>
+      <li><div class="line"><span class="tag t-c2">role</span><span class="fn">api.use(&quot;/api/*&quot;)</span><span class="loc" data-ref="examples/workers/tenant/src/admin/core.ts:65">core.ts:65</span></div><p class="what">Checks the role (<code>minRoleOf</code> at line 57), sets the operator as the tenant's admin and audits changes.</p><div class="deny">403 forbidden</div></li>
+      <li><div class="line"><span class="tag t-c4">data</span><span class="fn">readiness</span><span class="loc" data-ref="examples/workers/tenant/src/admin/core.ts:91">core.ts:91</span></div><p class="what">Answers this tenant's readiness.</p></li>
+    </ol>
+    <div class="files">Tests: <code>examples/workers/tenant/test/operator-admin.test.ts</code>.</div>
+    <details class="debug">
+      <summary>Debug this case</summary>
+      <dl>
+        <dt>Start</dt><dd>In <code>projects/example</code> after <code>pnpm example:reset</code> and <code>pnpm example:init</code>: <code>pnpm dev</code> (set <code>TAKEBASE_ADMIN_ROLE=viewer</code> to try a viewer). Attach the IDE's Node debugger to the Wrangler inspector if you need breakpoints.</dd>
+        <dt>Try it</dt><dd><div class="try" data-target="tenant" data-method="GET" data-path="/_admin/api/readiness"></div></dd>
+        <dt>Breakpoints</dt><dd><ol class="bps">
+          <li><span class="loc" data-ref="examples/workers/tenant/src/routes/operator.ts:19">operator.ts:19</span> step 2 — <code>door.ok</code> and the actor</li>
+          <li><span class="loc" data-ref="examples/workers/tenant/src/admin/core.ts:65">core.ts:65</span> step 3 — <code>actor.role</code> and the method</li>
+        </ol></dd>
+        <dt>Expect</dt><dd><code>200</code> with the readiness and <code>tenantId</code>. Refusals: <code>404 not_found</code> when <code>ADMIN_STANDALONE</code> is off; <code>403 forbidden</code> (<code>not_local</code>, <code>no_actor</code>, <code>access_unavailable</code>) from the door; <code>403 forbidden</code> from step 3.</dd>
+      </dl>
+    </details>
+  </article>
+</section>
+
+<section class="group wave" id="wave-take-60" data-wave="TAKE-60">
+  <h2>Wave 8.6 · The tenant Worker&#x27;s /_admin serves its pages, with Diagnostics and Secrets moved from the Pages admin</h2>
+  <p class="sub"><code>TAKE-60</code> · <a href="http://gitea.home.lan/takebase/takebase/pulls/44">PR #44</a> · The tenant Worker serves its own pages; Diagnostics and Secrets move in and forward to the tenant administration.</p>
+  <article class="case" id="w86-a1" data-case>
+    <header><h3><span class="id">W8.6-A1</span>The Secrets page</h3><span class="trigger">GET /_admin/api/secrets</span><label class="rev"><input type="checkbox"> reviewed</label></header>
+    <p>The page reads the tenant's key state and metadata; the admin core forwards the request to the tenant administration's own <code>/api/admin/secrets</code> path. Values and keys never leave the Worker.</p>
+    <ol class="steps">
+      <li><div class="line"><span class="tag t-c3">pages</span><span class="fn">load</span><span class="loc" data-ref="examples/workers/tenant/admin/src/Secrets.svelte:22">examples/workers/tenant/admin/src/Secrets.svelte:22</span></div><p class="what">Loads the secrets report and shows it.</p></li>
+      <li><div class="line"><span class="tag t-own">entry</span><span class="fn">api.get(&quot;/api/secrets&quot;)</span><span class="loc" data-ref="examples/workers/tenant/src/admin/core.ts:94">core.ts:94</span></div><p class="what">Routes the read to <code>forward</code>.</p></li>
+      <li><div class="line"><span class="tag t-own">plumbing</span><span class="fn">forward</span><span class="loc" data-ref="examples/workers/tenant/src/admin/core.ts:82">core.ts:82</span></div><p class="what">Rewrites <code>/api/…</code> to <code>/api/admin/…</code> and runs the tenant administration.</p></li>
+      <li><div class="line"><span class="tag t-c4">data</span><span class="fn">secrets routes</span><span class="loc" data-ref="examples/workers/tenant/src/routes/admin.ts:34">admin.ts:34</span></div><p class="what">Builds the report from the tenant's context: tenant, environment, secrets.</p></li>
+    </ol>
+    <div class="files">Tests: <code>examples/workers/tenant/test/admin-pages.test.ts</code>, <code>tests/e2e/tenant-admin.spec.ts</code>.</div>
+    <details class="debug">
+      <summary>Debug this case</summary>
+      <dl>
+        <dt>Start</dt><dd>In <code>projects/example</code> after <code>pnpm example:reset</code> and <code>pnpm example:init</code>: <code>pnpm dev</code> (set <code>TAKEBASE_ADMIN_ROLE=viewer</code> to try a viewer). Attach the IDE's Node debugger to the Wrangler inspector if you need breakpoints.</dd>
+        <dt>Try it</dt><dd><div class="try" data-target="tenant" data-method="GET" data-path="/_admin/api/secrets"></div></dd>
+        <dt>Breakpoints</dt><dd><ol class="bps">
+          <li><span class="loc" data-ref="examples/workers/tenant/src/admin/core.ts:82">core.ts:82</span> step 3 — the rewritten <code>url.pathname</code></li>
+          <li><span class="loc" data-ref="examples/workers/tenant/src/routes/admin.ts:34">admin.ts:34</span> step 4 — <code>environment</code> from the context</li>
+        </ol></dd>
+        <dt>Expect</dt><dd><code>200</code> with <code>tenantId</code>, <code>environment</code>, <code>state</code> and secret metadata. Refusals: <code>404 not_found</code> when <code>ADMIN_STANDALONE</code> is off; <code>403 forbidden</code> (<code>not_local</code>, <code>no_actor</code>, <code>access_unavailable</code>) from the door.</dd>
+      </dl>
+    </details>
+  </article>
+</section>
+
+<section class="group wave" id="wave-take-61" data-wave="TAKE-61">
+  <h2>Wave 8.7 · The tenant /_admin Collections page, moved from the Pages admin</h2>
+  <p class="sub"><code>TAKE-61</code> · <a href="http://gitea.home.lan/takebase/takebase/pulls/45">PR #45</a> · Moves the Collections page in: list, create, edit and delete records through the tenant's own collection rules.</p>
+  <article class="case" id="w87-a1" data-case>
+    <header><h3><span class="id">W8.7-A1</span>List a collection's records</h3><span class="trigger">GET /_admin/api/collections/notes/records</span><label class="rev"><input type="checkbox"> reviewed</label></header>
+    <p>The page pages through records; the admin core hands the request to the tenant's collection routes, where the collection rules decide as for any caller, with the operator as the tenant's admin.</p>
+    <ol class="steps">
+      <li><div class="line"><span class="tag t-c3">pages</span><span class="fn">fetchPage</span><span class="loc" data-ref="examples/workers/tenant/admin/src/Collections.svelte:51">examples/workers/tenant/admin/src/Collections.svelte:51</span></div><p class="what">Asks for one page of records with the chosen sort.</p></li>
+      <li><div class="line"><span class="tag t-c2">role</span><span class="fn">minRoleOf</span><span class="loc" data-ref="examples/workers/tenant/src/admin/core.ts:57">core.ts:57</span></div><p class="what">Reads need viewer; a create, edit or delete needs admin.</p><div class="deny">403 forbidden</div></li>
+      <li><div class="line"><span class="tag t-own">entry</span><span class="fn">api.on(…/records)</span><span class="loc" data-ref="examples/workers/tenant/src/admin/core.ts:96">core.ts:96</span></div><p class="what">Routes record reads and writes to <code>records</code>.</p></li>
+      <li><div class="line"><span class="tag t-c4">data</span><span class="fn">tenantCollections</span><span class="loc" data-ref="examples/workers/tenant/src/routes/collections.ts:14">collections.ts:14</span></div><p class="what">The collection routes with the tenant's D1 and the operator's auth.</p></li>
+    </ol>
+    <div class="files">Tests: <code>examples/workers/tenant/test/admin-pages.test.ts</code>, <code>tests/e2e/tenant-admin.spec.ts</code>; the demo's viewer refusal.</div>
+    <details class="debug">
+      <summary>Debug this case</summary>
+      <dl>
+        <dt>Start</dt><dd>In <code>projects/example</code> after <code>pnpm example:reset</code> and <code>pnpm example:init</code>: <code>pnpm dev</code> (set <code>TAKEBASE_ADMIN_ROLE=viewer</code> to try a viewer). Attach the IDE's Node debugger to the Wrangler inspector if you need breakpoints.</dd>
+        <dt>Try it</dt><dd><div class="try" data-target="tenant" data-method="GET" data-path="/_admin/api/collections/notes/records"></div></dd>
+        <dt>Breakpoints</dt><dd><ol class="bps">
+          <li><span class="loc" data-ref="examples/workers/tenant/src/admin/core.ts:57">core.ts:57</span> step 2 — the method and the operator's role</li>
+          <li><span class="loc" data-ref="examples/workers/tenant/src/routes/collections.ts:14">collections.ts:14</span> step 4 — <code>requestLocals.get("auth")</code></li>
+        </ol></dd>
+        <dt>Expect</dt><dd><code>200</code> with a list envelope. Refusals: <code>403 forbidden</code> from step 2 when a viewer writes.</dd>
+      </dl>
+    </details>
+  </article>
+</section>
+
+<section class="group wave" id="wave-take-55" data-wave="TAKE-55">
+  <h2>Wave 8.8 · Generated projects get the Workers&#x27; /_admin and the separate admin app is retired</h2>
+  <p class="sub"><code>TAKE-55</code> · <a href="http://gitea.home.lan/takebase/takebase/pulls/46">PR #46</a> · The CLI's package ships both Workers' built pages in its starter, <code>takebase dev</code> opens the door locally, and <code>packages/adminui</code> is gone.</p>
+  <article class="case" id="w88-a1" data-case>
+    <header><h3><span class="id">W8.8-A1</span>A generated project serves /_admin</h3><span class="trigger">GET /_admin/ on a generated project</span><label class="rev"><input type="checkbox"> reviewed</label></header>
+    <p>Packing the CLI builds both Workers' admin pages into the starter template; <code>takebase dev</code> starts the Workers with the door open for a local operator.</p>
+    <ol class="steps">
+      <li><div class="line"><span class="tag t-c5">build</span><span class="fn">prepack</span><span class="loc" data-ref="packages/cli/package.json:24">packages/cli/package.json:24</span></div><p class="what">Builds the CLI and then the admin pages.</p></li>
+      <li><div class="line"><span class="tag t-c3">pages</span><span class="fn">vite build</span><span class="loc" data-ref="packages/cli/scripts/build-admin-pages.ts:23">build-admin-pages.ts:23</span></div><p class="what">Builds each Worker's <code>admin/</code> into the template's Worker folder.</p><div class="deny">throws: admin pages build failed</div></li>
+      <li><div class="line"><span class="tag t-c1">door</span><span class="fn">ADMIN_STANDALONE: &quot;dev&quot;</span><span class="loc" data-ref="packages/cli/src/commands/dev.ts:228">dev.ts:228</span></div><p class="what">Opens the door locally; the role comes from <code>TAKEBASE_ADMIN_ROLE</code>, admin by default.</p></li>
+      <li><div class="line"><span class="tag t-c3">pages</span><span class="fn">serveAdminPage</span><span class="loc" data-ref="packages/core/src/admin/pages.ts:33">pages.ts:33</span></div><p class="what">Serves the built host page under the admin CSP.</p></li>
+    </ol>
+    <div class="files">Proven by <code>demo/m8.sh</code> on the clean example and <code>pnpm e2e:starter</code>.</div>
+    <details class="debug">
+      <summary>Debug this case</summary>
+      <dl>
+        <dt>Start</dt><dd>In <code>projects/example</code> after <code>pnpm example:reset</code> and <code>pnpm example:init</code>: <code>pnpm dev</code> (set <code>TAKEBASE_ADMIN_ROLE=viewer</code> to try a viewer). Attach the IDE's Node debugger to the Wrangler inspector if you need breakpoints.</dd>
+        <dt>Try it</dt><dd><div class="try" data-target="tenant" data-method="GET" data-path="/_admin/"></div></dd>
+        <dt>Breakpoints</dt><dd><ol class="bps">
+          <li><span class="loc" data-ref="packages/cli/scripts/build-admin-pages.ts:23">build-admin-pages.ts:23</span> step 2 — the output directory for each Worker</li>
+          <li><span class="loc" data-ref="packages/core/src/admin/pages.ts:33">pages.ts:33</span> step 4 — <code>path</code> and whether the asset exists</li>
+        </ol></dd>
+        <dt>Expect</dt><dd><code>200</code> HTML containing <code>&lt;div id="admin"&gt;</code>. Refusals: <code>404 not_found</code> when <code>ADMIN_STANDALONE</code> is off; <code>403 forbidden</code> (<code>not_local</code>, <code>no_actor</code>, <code>access_unavailable</code>) from the door.</dd>
+      </dl>
+    </details>
+  </article>
+</section>
+
+<section class="group wave" id="wave-take-36" data-wave="TAKE-36">
+  <h2>Wave 8.9 · Fix two low findings from the SEGU-227 review</h2>
+  <p class="sub"><code>TAKE-36</code> · this wave · The rotation review names no default environment, and a local restore review names a target an operator can use as written.</p>
+  <article class="case" id="w89-a1" data-case>
+    <header><h3><span class="id">W8.9-A1</span>The rotation review with an unknown environment</h3><span class="trigger">Secrets page · Review rotation</span><label class="rev"><input type="checkbox"> reviewed</label></header>
+    <p>When the tenant Worker does not set <code>TAKEBASE_ENV</code>, the review says so and keeps <code>--env &lt;environment&gt;</code> in the command instead of naming local.</p>
+    <ol class="steps">
+      <li><div class="line"><span class="tag t-c3">pages</span><span class="fn">rotation-env</span><span class="loc" data-ref="examples/workers/tenant/admin/src/Secrets.svelte:90">examples/workers/tenant/admin/src/Secrets.svelte:90</span></div><p class="what">Shows the environment, or that the Worker does not set one.</p></li>
+      <li><div class="line"><span class="tag t-c5">operator</span><span class="fn">rotationCommand</span><span class="loc" data-ref="examples/workers/tenant/admin/src/api.ts:91">api.ts:91</span></div><p class="what">Builds <code>takebase secrets rotate &lt;tenant&gt; --env …</code> with a placeholder for an unknown environment.</p></li>
+    </ol>
+    <div class="files">Shown by a one-off run recorded on the issue; <code>tests/e2e/tenant-admin.spec.ts</code> keeps the local case.</div>
+    <details class="debug">
+      <summary>Debug this case</summary>
+      <dl>
+        <dt>Start</dt><dd>In <code>projects/example</code> after <code>pnpm example:reset</code> and <code>pnpm example:init</code>: <code>pnpm dev</code> (set <code>TAKEBASE_ADMIN_ROLE=viewer</code> to try a viewer). Attach the IDE's Node debugger to the Wrangler inspector if you need breakpoints.</dd>
+        <dt>Try it</dt><dd><div class="try" data-target="tenant" data-method="GET" data-path="/_admin/api/secrets"></div></dd>
+        <dt>Breakpoints</dt><dd><ol class="bps">
+          <li><span class="loc" data-ref="examples/workers/tenant/admin/src/api.ts:91">api.ts:91</span> step 2 — <code>report.environment</code></li>
+        </ol></dd>
+        <dt>Expect</dt><dd>The report's <code>environment</code>; <code>null</code> gives the placeholder command.</dd>
+      </dl>
+    </details>
+  </article>
+  <article class="case" id="w89-a2" data-case>
+    <header><h3><span class="id">W8.9-A2</span>A usable local restore target</h3><span class="trigger">takebase backup create · GET …/restore-plan</span><label class="rev"><input type="checkbox"> reviewed</label></header>
+    <p>A new backup records the tenant Worker's folder relative to the project root; the restore review names <code>&lt;folder&gt;/.wrangler/restore-&lt;id&gt;</code> for a local backup, and a placeholder folder for an older one.</p>
+    <ol class="steps">
+      <li><div class="line"><span class="tag t-c5">operator</span><span class="fn">configPart</span><span class="loc" data-ref="packages/cli/src/services/backup-export.ts:300">packages/cli/src/services/backup-export.ts:300</span></div><p class="what">Writes <code>workers.tenantDir</code> into the backup's configuration part.</p></li>
+      <li><div class="line"><span class="tag t-c4">data</span><span class="fn">readConfig</span><span class="loc" data-ref="packages/core/src/backups/tenant-backups.ts:267">tenant-backups.ts:267</span></div><p class="what">Reads <code>tenantDir</code> back, or null for an older backup.</p></li>
+      <li><div class="line"><span class="tag t-c4">data</span><span class="fn">planTenantRestore</span><span class="loc" data-ref="packages/core/src/backups/tenant-backups.ts:300">tenant-backups.ts:300</span></div><p class="what">Names the local target inside that folder.</p></li>
+    </ol>
+    <div class="files">Tests: <code>examples/workers/global/test/tenant-backups.test.ts</code>, <code>tests/e2e/global-admin.spec.ts</code>; <code>demo/m8.sh</code> checks <code>workers/tenant/.wrangler/restore-…</code>.</div>
+    <details class="debug">
+      <summary>Debug this case</summary>
+      <dl>
+        <dt>Start</dt><dd>In <code>projects/example</code> after <code>pnpm example:reset</code> and <code>pnpm example:init</code>: <code>pnpm dev</code> (set <code>TAKEBASE_ADMIN_ROLE=viewer</code> to try a viewer). Attach the IDE's Node debugger to the Wrangler inspector if you need breakpoints. Take a backup with the stack down first: <code>pnpm exec takebase backup create --all</code>.</dd>
+        <dt>Try it</dt><dd><div class="try" data-target="global" data-method="GET" data-path="/_admin/api/tenants/demo/backups"></div></dd>
+        <dt>Breakpoints</dt><dd><ol class="bps">
+          <li><span class="loc" data-ref="packages/core/src/backups/tenant-backups.ts:267">tenant-backups.ts:267</span> step 2 — <code>config.workers.tenantDir</code></li>
+          <li><span class="loc" data-ref="packages/core/src/backups/tenant-backups.ts:300">tenant-backups.ts:300</span> step 3 — the <code>name</code> it builds</li>
+        </ol></dd>
+        <dt>Expect</dt><dd>The restore review's <code>target.database</code> is <code>workers/tenant/.wrangler/restore-&lt;id&gt;</code> in the example.</dd>
+      </dl>
+    </details>
+  </article>
+</section>
+
+</main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+var MAP_KEY = "takebase-take-48-map";
+/* Reviewed checkboxes (per viewer, localStorage) and the case filter. */
+(function () {
+  var KEY = MAP_KEY + "-reviewed";
+  var state = {};
+  try { state = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { state = {}; }
+  var cases = Array.prototype.slice.call(document.querySelectorAll("[data-case]"));
+  var links = {};
+  document.querySelectorAll("nav.index a").forEach(function (a) { links[a.getAttribute("href").slice(1)] = a; });
+  var progress = document.getElementById("progress");
+  function paint() {
+    var done = 0;
+    cases.forEach(function (c) {
+      var on = !!state[c.id];
+      if (on) done++;
+      var box = c.querySelector(".rev input");
+      if (box) box.checked = on;
+      if (links[c.id]) links[c.id].classList.toggle("done", on);
+    });
+    progress.textContent = done + " of " + cases.length + " cases reviewed";
+  }
+  cases.forEach(function (c) {
+    var box = c.querySelector(".rev input");
+    if (!box) return;
+    box.id = "rev-" + c.id;
+    box.addEventListener("change", function () {
+      state[c.id] = box.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      paint();
+    });
+  });
+  paint();
+  var filter = document.getElementById("filter");
+  filter.addEventListener("input", function () {
+    var q = filter.value.trim().toLowerCase();
+    cases.forEach(function (c) {
+      var hit = !q || c.textContent.toLowerCase().indexOf(q) !== -1;
+      c.hidden = !hit;
+      if (links[c.id]) links[c.id].parentElement.hidden = !hit;
+    });
+  });
+})();
+
+/* file:line refs and copy buttons.
+   Each [data-ref="full/repo/path:line"] keeps its text; a click (or Enter) copies the full ref for the IDE's Go to File.
+   Copy buttons on pre.cmd fill $NAME / ${NAME} from the [data-var=NAME] inputs, kept in sessionStorage only. */
+(function () {
+  var VARS = MAP_KEY + "-vars";
+  var toastEl = document.getElementById("toast"), toastTimer;
+  function toast(msg) {
+    toastEl.textContent = msg; toastEl.classList.add("on");
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 3500);
+  }
+  function copy(text, done) {
+    var fallback = function () {
+      var t = document.createElement("textarea");
+      t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(t);
+      toast(ok ? done : "Copy failed; select the text instead");
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { toast(done); }, fallback);
+    else fallback();
+  }
+  document.querySelectorAll("[data-ref]").forEach(function (el) {
+    var ref = el.getAttribute("data-ref");
+    el.setAttribute("tabindex", "0"); el.setAttribute("role", "button");
+    el.title = "Copy " + ref + " for Go to File";
+    var go = function () { copy(ref, "Copied " + ref + " — paste it into Go to File (⇧⌘O / Ctrl+Shift+N)"); };
+    el.addEventListener("click", go);
+    el.addEventListener("keydown", function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(); } });
+  });
+  var vars = {}, inputs = {};
+  try { vars = JSON.parse(sessionStorage.getItem(VARS) || "{}") || {}; } catch (e) {}
+  function setVar(name, value) {
+    vars[name] = value;
+    try { sessionStorage.setItem(VARS, JSON.stringify(vars)); } catch (e) {}
+    (inputs[name] || []).forEach(function (i) { if (i.value !== value) i.value = value; });
+  }
+  document.querySelectorAll("[data-var]").forEach(function (input) {
+    var name = input.getAttribute("data-var");
+    (inputs[name] = inputs[name] || []).push(input);
+    input.value = vars[name] || "";
+    input.addEventListener("input", function () { setVar(name, input.value.trim()); });
+  });
+  function fill(text, enc) { // enc: optional encoder for each value, e.g. jsonText inside a JSON body
+    var used = [];
+    var out = text.replace(/\$\{?([A-Z][A-Z0-9_]*)\}?/g, function (m, name) {
+      if (!vars[name]) return m;
+      if (used.indexOf(name) === -1) used.push(name); return enc ? enc(vars[name]) : vars[name];
+    });
+    return { text: out, used: used };
+  }
+  function jsonText(v) { return JSON.stringify(String(v)).slice(1, -1); } // a value escaped for use inside a JSON string
+  document.querySelectorAll("pre.cmd").forEach(function (pre) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "copy"; b.textContent = "copy";
+    b.addEventListener("click", function () {
+      var f = fill(pre.textContent);
+      copy(f.text, f.used.length ? "Copied with " + f.used.join(", ") + " filled in" : "Copied");
+    });
+    pre.parentNode.appendChild(b);
+  });
+
+  /* Try it: .try[data-target][data-method][data-path] with optional textarea.headers / textarea.body,
+     data-basic="ID_VAR:SECRET_VAR" (HTTP Basic from two variables) and data-save="VAR=json.field" (store a field of the answer). */
+  var targets = {};
+  var tm = document.querySelector('meta[name="code-map:try"]');
+  (tm ? tm.content : "").split(/\s+/).forEach(function (t) { var i = t.indexOf("="); if (i > 0) targets[t.slice(0, i)] = t.slice(i + 1).replace(/\/$/, ""); });
+  var served = location.protocol === "http:" || location.protocol === "https:";
+  function esc(t) { return t.replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  document.querySelectorAll(".try").forEach(function (box) {
+    var name = box.getAttribute("data-target"), basic = box.getAttribute("data-basic"), save = box.getAttribute("data-save");
+    var hText = box.querySelector("textarea.headers"), bText = box.querySelector("textarea.body");
+    if (!hText) { hText = el("textarea", "headers"); }
+    if (!bText) { bText = el("textarea", "body"); bText.placeholder = "body (optional)"; }
+    hText.placeholder = "header: value, one per line"; hText.spellcheck = false; bText.spellcheck = false;
+    hText.rows = Math.max(1, hText.value.split("\n").length); bText.rows = Math.max(1, Math.min(8, bText.value.split("\n").length));
+    var method = el("select");
+    ["GET", "POST", "PUT", "PATCH", "DELETE"].forEach(function (m) { method.appendChild(el("option", null, m)); });
+    method.value = box.getAttribute("data-method") || "GET";
+    var path = el("input"); path.value = box.getAttribute("data-path") || "/"; path.spellcheck = false; path.setAttribute("aria-label", "path");
+    var req = el("div", "req"); req.appendChild(method); req.appendChild(path);
+    var send = el("button", "send", "Send"), curl = el("button", null, "copy as curl"), note = el("span");
+    send.type = curl.type = "button";
+    note.textContent = name + (targets[name] ? " · " + targets[name] : " · not declared in code-map:try") + (basic ? " · Basic " + basic : "") + (save ? " · saves " + save : "");
+    var acts = el("div", "acts"); acts.appendChild(send); acts.appendChild(curl); acts.appendChild(note);
+    var res = el("pre", "res");
+    box.textContent = "";
+    [req, hText, bText, acts, res].forEach(function (n) { box.appendChild(n); });
+    function build() {
+      var headers = {}, used = [];
+      fill(hText.value).text.split("\n").forEach(function (line) {
+        var i = line.indexOf(":"); if (i > 0) headers[line.slice(0, i).trim()] = line.slice(i + 1).trim();
+      });
+      if (basic) { var p = basic.split(":"); headers["authorization"] = "Basic " + btoa((vars[p[0]] || "") + ":" + (vars[p[1]] || "")); }
+      var json = /^\s*[{[]/.test(bText.value); // only JSON bodies are escaped; form bodies stay raw
+      var body = method.value === "GET" ? "" : fill(bText.value, json ? jsonText : null).text;
+      var missing = (hText.value + " " + (method.value === "GET" ? "" : bText.value) + " " + (basic || "").replace(":", " $"))
+        .match(/\$\{?[A-Z][A-Z0-9_]*\}?/g) || [];
+      missing = missing.map(function (m) { return m.replace(/[${}]/g, ""); }).filter(function (n) { return !vars[n] && used.indexOf(n) === -1; });
+      if (basic) basic.split(":").forEach(function (n) { if (!vars[n] && missing.indexOf(n) === -1) missing.push(n); });
+      var full = fill(path.value.trim()).text;
+      if (full.charAt(0) !== "/") full = "/" + full;
+      return { headers: headers, body: body, path: full, missing: missing };
+    }
+    send.addEventListener("click", function () {
+      if (!targets[name]) { res.textContent = "No target \"" + name + "\" in <meta name=\"code-map:try\">."; return; }
+      if (!served) { res.textContent = "Open this map through map-server (scripts/map-server start) to send requests; copy as curl works anywhere."; return; }
+      var r = build();
+      if (r.missing.length) { res.innerHTML = '<span class="bad">Fill in ' + esc(r.missing.join(", ")) + " first (X3 Authentication).</span>"; return; }
+      var t0 = performance.now();
+      res.textContent = "…";
+      fetch("/_try/" + name + r.path, { method: method.value, headers: r.headers, body: r.body || undefined }).then(function (resp) {
+        return resp.text().then(function (text) {
+          var ms = Math.round(performance.now() - t0), shown = text, json = null;
+          try { json = JSON.parse(text); shown = JSON.stringify(json, null, 2); } catch (e) {}
+          var head = "";
+          resp.headers.forEach(function (v, k) { if (/^(content-type|www-authenticate|retry-after|x-request-id|request-id|location)$/i.test(k)) head += k + ": " + v + "\n"; });
+          var msg = "";
+          if (save && json) {
+            var s = save.split("="), val = s[1].split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, json);
+            if (val != null) { setVar(s[0], String(val)); msg = "\nSaved " + s[1] + " into $" + s[0]; }
+          }
+          if (resp.status === 502 && !text) shown = "No answer from " + targets[name] + ". Is the service running?";
+          res.innerHTML = '<span class="st ' + (resp.ok ? "ok" : "bad") + '">' + resp.status + " " + esc(resp.statusText) + "</span> · " + ms + " ms\n" +
+            esc(head) + "\n" + esc(save && json && msg ? shown.replace(/("access_token"\s*:\s*")[^"]+/, "$1…") : shown) + esc(msg);
+        });
+      }, function (err) { res.innerHTML = '<span class="bad">' + esc(String(err)) + "</span>"; });
+    });
+    curl.addEventListener("click", function () {
+      var r = build(), q = function (v) { return "'" + v.replace(/'/g, "'\\''") + "'"; };
+      var line = "curl -i -X " + method.value + " " + q((targets[name] || "http://localhost") + r.path);
+      Object.keys(r.headers).forEach(function (k) { line += " -H " + q(k + ": " + r.headers[k]); });
+      if (r.body) line += " --data " + q(r.body);
+      copy(line, "Copied as curl" + (r.missing.length ? " (" + r.missing.join(", ") + " still empty)" : ""));
+    });
+  });
+
+  /* Local ports: this page's own row shows its real URL; when the server answers GET /__map/ports
+     ({ports:[{port,name,up}]}, a project workbench does) each row gets a live dot, refreshed every 5 s.
+     Otherwise (map-server, file://) the table stays static with its note. */
+  var ports = document.getElementById("ports");
+  if (ports && served) {
+    var self = ports.querySelector('tr[data-port="self"]');
+    if (self) {
+      var own = location.port || (location.protocol === "https:" ? "443" : "80"), a = self.querySelector("a");
+      self.setAttribute("data-port", own); self.querySelector("code").textContent = own;
+      if (a) { a.href = location.origin + location.pathname; a.textContent = a.href; }
+      self.setAttribute("data-up", "true");
+    }
+    var pnote = document.getElementById("ports-note"), pnoteHtml = pnote ? pnote.innerHTML : "", live = false, timer = null;
+    var refresh = function () {
+      fetch("/__map/ports", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+        if (!d || !d.ports || !d.ports.forEach) throw new Error("no ports");
+        live = true;
+        d.ports.forEach(function (p) { var row = ports.querySelector('tr[data-port="' + p.port + '"]'); if (row) row.setAttribute("data-up", String(!!p.up)); });
+        var down = d.ports.filter(function (p) { return !p.up; }).map(function (p) { return p.port + " " + (p.name || ""); });
+        if (pnote) pnote.textContent = down.length ? "Not answering: " + down.join(", ") + ". Live from the workbench." : "Every port answers (live from the workbench).";
+        if (!timer) timer = setInterval(refresh, 5000);
+      }).catch(function () {
+        if (!live) return; // this server has no /__map/ports: keep the static table
+        ports.querySelectorAll("tr[data-up]").forEach(function (row) { if (row !== self) row.removeAttribute("data-up"); });
+        if (pnote) pnote.innerHTML = pnoteHtml;
+      });
+    };
+    refresh();
+  }
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "default" });</script>
+</body>
+</html>
